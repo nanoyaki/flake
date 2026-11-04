@@ -3,16 +3,32 @@
   lib,
   config,
   moduleLocation,
+  self,
   ...
 }:
 
 let
-  inherit (lib) mkOption types mapAttrs;
+  inherit (lib)
+    mkOption
+    types
+    mapAttrs
+    filterAttrs
+    ;
 in
 
 {
   options.configurations.nixos = mkOption {
     type = types.lazyAttrsOf types.deferredModule;
+    apply = mapAttrs (
+      hostName: module:
+
+      inputs.nixpkgs.lib.nixosSystem {
+        modules = [
+          module
+          { networking = { inherit hostName; }; }
+        ];
+      }
+    );
     default = { };
   };
 
@@ -32,16 +48,7 @@ in
     flake-file.inputs.nixpkgs.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst";
     flake-file.inputs.nix-index-database.url = "github:nix-community/nix-index-database";
 
-    flake.nixosConfigurations = lib.mapAttrs (
-      hostName: module:
-
-      inputs.nixpkgs.lib.nixosSystem {
-        modules = [
-          module
-          { networking = { inherit hostName; }; }
-        ];
-      }
-    ) config.configurations.nixos;
+    flake.nixosConfigurations = config.configurations.nixos;
 
     configurations.nixos.himawari = {
       imports = [ config.modules.nixos.nix ];
@@ -149,5 +156,14 @@ in
       programs.git.enable = true;
       programs.git.lfs.enable = true;
     };
+
+    perSystem =
+      { system, ... }:
+
+      {
+        legacyPackages.nixosPackages = mapAttrs (_host: cfg: cfg.config.system.build.toplevel) (
+          filterAttrs (_host: cfg: cfg.config.nixpkgs.hostPlatform.system == system) self.nixosConfigurations
+        );
+      };
   };
 }

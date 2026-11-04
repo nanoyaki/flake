@@ -37,34 +37,48 @@
     {
       lib,
       pkgs,
+      options,
       config,
       ...
     }:
 
-    {
-      config = lib.mkIf config.programs.zed-editor.enable {
-        environment.systemPackages = with pkgs; [
-          # This should be dev shell stuff
-          nixd
-          nixfmt
-        ];
+    let
+      inherit (lib) optionalAttrs mkIf;
+    in
 
-        environment.sessionVariables.GIT_EDITOR = "${lib.getExe pkgs.zed-editor} --wait";
-      };
+    {
+      config = optionalAttrs (options ? programs.zed-editor.enable) (
+        mkIf (config.programs.zed-editor.enable or false) {
+          environment.systemPackages = with pkgs; [
+            # This should be dev shell stuff
+            nixd
+            nixfmt
+          ];
+
+          environment.sessionVariables.GIT_EDITOR = "${lib.getExe pkgs.zed-editor} --wait";
+        }
+      );
     };
 
   modules.nixos.sops =
     {
       lib,
       pkgs,
+      options,
       config,
       ...
     }:
 
+    let
+      inherit (lib) optionalAttrs mkIf;
+    in
+
     {
-      config = lib.mkIf config.programs.zed-editor.enable {
-        environment.sessionVariables.SOPS_EDITOR = "${lib.getExe pkgs.zed-editor} --wait";
-      };
+      config = optionalAttrs (options ? programs.zed-editor.enable) (
+        mkIf (config.programs.zed-editor.enable or false) {
+          environment.sessionVariables.SOPS_EDITOR = "${lib.getExe pkgs.zed-editor} --wait";
+        }
+      );
     };
 
   configurations.home."hana@himawari" = {
@@ -119,16 +133,23 @@
   };
 
   modules.home.noctalia =
-    { lib, config, ... }:
+    {
+      lib,
+      options,
+      config,
+      ...
+    }:
 
     let
-      inherit (lib) mkIf;
+      inherit (lib) optionalAttrs mkIf;
     in
 
     {
-      config = mkIf config.programs.zed-editor.enable {
-        programs.zed-editor.userSettings.theme.light = "Noctalia Light Transparent";
-        programs.zed-editor.userSettings.theme.dark = "Noctalia Dark Transparent";
-      };
+      config = optionalAttrs (options ? programs.zed-editor.enable) (
+        mkIf (config.programs.zed-editor.enable or false) {
+          programs.zed-editor.userSettings.theme.light = "Noctalia Light Transparent";
+          programs.zed-editor.userSettings.theme.dark = "Noctalia Dark Transparent";
+        }
+      );
     };
 }

@@ -30,10 +30,10 @@
         paths = [
           (pkgs.prismlauncher.override {
             jdks = with pkgs; [
+              zulu27
               zulu25
               zulu21
               zulu17
-              zulu8
             ];
             additionalLibs = with pkgs; [
               sdl3

@@ -24,7 +24,7 @@
       inputs.nixpkgs-lib.follows = "nixpkgs";
     };
     home-manager = {
-      url = "github:nix-community/home-manager";
+      url = "github:nix-community/home-manager/master";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     import-tree = {
@@ -46,15 +46,13 @@
           nixpkgs.follows = "nixpkgs";
           systems.follows = "systems";
         };
-        flake-parts.follows = "flake-parts";
         git-hooks.inputs.nixpkgs.follows = "nixpkgs";
         nixpkgs.follows = "nixpkgs";
         nuschtos-search.inputs.flake-utils.inputs.systems.follows = "systems";
-        systems.follows = "systems";
       };
     };
     nixpkgs = {
-      url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst";
+      url = "github:NixOS/nixpkgs/nixos-unstable";
     };
     nur = {
       url = "github:nix-community/nur";

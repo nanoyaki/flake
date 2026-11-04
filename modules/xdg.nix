@@ -134,14 +134,16 @@ in
         xdg.portal = {
           enable = mkDefault true;
           xdgOpenUsePortal = mkDefault true;
+
           config.niri = {
             default = [
-              "gnome"
               "gtk"
+              "gnome"
             ];
             "org.freedesktop.impl.portal.Access" = "gtk";
             "org.freedesktop.impl.portal.Notification" = "gtk";
           };
+
           extraPortals = with pkgs; [
             xdg-desktop-portal-gtk
             xdg-desktop-portal-gnome

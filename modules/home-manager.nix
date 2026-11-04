@@ -101,21 +101,17 @@ in
           ${hostname} =
             { lib, options, ... }:
 
+            let
+              inherit (lib) optionalAttrs mkDefault;
+            in
+
             {
-              config = lib.mkIf (options ? home-manager) {
+              config = optionalAttrs (options ? home-manager) {
                 home-manager.users.${username}.imports = [
-                  (
-                    { lib, ... }:
-
-                    let
-                      inherit (lib) mkDefault;
-                    in
-
-                    {
-                      home.username = mkDefault username;
-                      home.homeDirectory = mkDefault "/home/${username}";
-                    }
-                  )
+                  {
+                    home.username = mkDefault username;
+                    home.homeDirectory = mkDefault "/home/${username}";
+                  }
                   module
                 ];
               };

@@ -16,34 +16,48 @@
   configurations.nixos.kanokoyuri = _: {
     imports = [ config.modules.nixos.networking ];
 
-    networking.hostId = "69804090";
-    networking.useDHCP = false;
-    networking.networkmanager.enable = false;
+    networking = {
+      hostId = "69804090";
 
-    networking.interfaces.enp1s0 = {
-      ipv4.addresses = [
-        {
-          address = "10.0.0.9";
-          prefixLength = 24;
-        }
-      ];
-
-      ipv6.addresses = [
-        {
-          address = "fd17:a170:7ac1::3";
-          prefixLength = 64;
-        }
-      ];
+      useDHCP = false;
+      dhcpcd.enable = false;
+      networkmanager.enable = false;
+      useNetworkd = true;
     };
 
-    networking.defaultGateway = {
-      address = "10.0.0.1";
-      interface = "enp1s0";
+    systemd.network.networks."10-disable-wifi" = {
+      matchConfig.Name = "wifi0";
+      linkConfig.ActivationPolicy = "always-down";
     };
 
-    networking.defaultGateway6 = {
-      address = "fd17:a170:7ac1:0:6b4:feff:fe7f:c3ef";
-      interface = "enp1s0";
+    systemd.network.links."10-wifi" = {
+      matchConfig.Path = "pci-0000:02:00.0";
+      matchConfig.Driver = "rtw88_8821ce";
+
+      linkConfig.Name = "wifi0";
+    };
+
+    systemd.network.links."10-wan" = {
+      matchConfig.Path = "pci-0000:01:00.0";
+      matchConfig.Driver = "r8169";
+
+      linkConfig.Name = "wan0";
+    };
+
+    systemd.network.networks."10-wan" = {
+      matchConfig.Name = "wan0";
+
+      address = [
+        "10.0.0.9/24"
+        "fd17:a170:7ac1::3/64"
+      ];
+      routes = [
+        { Gateway = "10.0.0.1"; }
+        { Gateway = "fe80::1"; }
+      ];
+
+      networkConfig.DHCP = "no";
+      linkConfig.RequiredForOnline = "routable";
     };
   };
 

@@ -1,4 +1,4 @@
-{ config, ... }:
+{ self, config, ... }:
 
 {
   configurations.nixos.kanokoyuri = {
@@ -7,43 +7,34 @@
 
   modules.nixos.rustic =
     {
-      config,
       lib,
       pkgs,
-      utils,
+      config,
       ...
     }:
 
     let
-      inherit (utils.systemdUtils.unitOptions) unitOption;
-
       inherit (lib)
-        getExe
-        mkDefault
-        mkIf
         mkOption
-        mkPackageOption
+        types
+        mapAttrs
         mapAttrs'
-        mapAttrsToList
         nameValuePair
         optionalAttrs
-        escapeShellArg
-        types
         ;
 
       cfg = config.services.rustic;
       format = pkgs.formats.toml { };
 
-      mkProfileConfig =
+      mkBackupConfig =
         name: backup:
+
         (removeAttrs backup [
-          "package"
+          "snapshot"
           "paths"
           "exclude"
-          "command"
           "timerConfig"
-          "repositoryPath"
-          "snapshot"
+          "command"
         ])
         // {
           global = {
@@ -52,29 +43,27 @@
           // (backup.global or { });
 
           repository = {
-            repository = backup.repositoryPath;
-            no-cache = mkDefault true;
+            repository = "${cfg.basePath}/${name}";
+            password-file = cfg.passwordFile;
+            no-cache = true; # unnecessary for local repos
           }
           // (backup.repository or { });
 
-          backup = {
-            snapshots = [
-              (
-                (optionalAttrs (backup.command != "") {
-                  inherit name;
-                  sources = [ "-" ];
-                  stdin-command = backup.command;
-                  as-path = name;
-                })
-                // (optionalAttrs (backup.paths != [ ]) {
-                  sources = backup.paths;
-                  globs = map (path: "!${path}") backup.exclude;
-                })
-                // (backup.snapshot or { })
-              )
-            ];
-          }
-          // (backup.backup or { });
+          backup.snapshots = [
+            (
+              (backup.snapshot or { })
+              // (optionalAttrs (backup.paths != [ ]) {
+                sources = backup.paths;
+                globs = map (path: "!${path}") backup.exclude;
+              })
+              // (optionalAttrs (backup.command != "") {
+                inherit name;
+                sources = [ "-" ];
+                stdin-command = backup.command;
+                as-path = name;
+              })
+            )
+          ];
 
           forget = {
             keep-within-daily = "7 days";
@@ -85,53 +74,46 @@
           // (backup.forget or { });
         };
 
-      configDirOf =
+      mkBackupTimer =
         name: backup:
 
-        pkgs.linkFarm "rustic-${name}-config" [
-          {
-            name = "rustic-${name}.toml";
-            path = format.generate "rustic-${name}.toml" (mkProfileConfig name backup);
-          }
-        ];
+        nameValuePair "rustic-backup-${name}" {
+          inherit (backup) timerConfig;
+          wantedBy = [ "timers.target" ];
+        };
 
       mkBackupService =
-        name: backup:
+        name: _:
 
         let
-          profileName = "rustic-${name}";
-          configDir = configDirOf name backup;
-          rustic = getExe backup.package;
-          repo = escapeShellArg backup.repositoryPath;
+          profileName = "rustic-backup-${name}";
+          exec = lib.getExe pkgs.rustic;
         in
 
         nameValuePair profileName {
-          description = "Rustic backup ${name}";
-
           preStart = ''
-            if [[ ! -d "${repo}" ]]; then
-              ${rustic} init -P ${profileName} --log-level debug
+            if [[ ! -d ${configs.${name}.repository.repository} ]]; then
+              ${exec} init -P ${profileName} --log-level info
             fi
           '';
 
-          script = ''
-            ${rustic} backup -P ${profileName} --log-level debug
-            ${rustic} forget -P ${profileName} --log-level debug
-          '';
-
+          unitConfig.RequiresMountsFor = cfg.basePath;
           serviceConfig = {
+            ExecStart = "${exec} backup -P ${profileName} --log-level info";
+            ExecStopPost = "${exec} forget -P ${profileName} --prune --log-level info && ${exec} check -P ${profileName} --log-level info";
             Type = "oneshot";
+            Restart = "no";
+
             WorkingDirectory = configDir;
             StateDirectory = "rustic";
 
-            # Hardening
-            CapabilityBoundingSet = [ "" ];
+            PrivateUsers = false;
+            CapabilityBoundingSet = [ "CAP_DAC_READ_SEARCH" ];
+
             DeviceAllow = [ "" ];
             LockPersonality = true;
-            NoNewPrivileges = true;
             PrivateDevices = true;
             PrivateTmp = true;
-            PrivateUsers = true;
             ProtectClock = true;
             ProtectControlGroups = true;
             ProtectHome = true;
@@ -140,149 +122,215 @@
             ProtectKernelModules = true;
             ProtectKernelTunables = true;
             ProtectProc = "invisible";
-            ProtectSystem = "strict";
-            ReadWritePaths = [ backup.repositoryPath ];
-            RestrictAddressFamilies = [ "AF_UNIX" ];
             RestrictNamespaces = true;
             RestrictRealtime = true;
             RestrictSUIDSGID = true;
             SystemCallArchitectures = "native";
-            SystemCallFilter = [ "@system-service" ];
             UMask = "0077";
           };
         };
 
-      mkBackupTimer =
-        name: backup:
-
-        nameValuePair "rustic-${name}" {
-          inherit (backup) timerConfig;
-          wantedBy = [ "timers.target" ];
-        };
-
-      mkWrapper =
-        name: backup:
-
-        let
-          wrapperName = "rustic-${name}";
-          configDir = configDirOf name backup;
-        in
-
-        pkgs.symlinkJoin {
-          pname = wrapperName;
-          inherit (backup.package) version;
-          paths = [ backup.package ];
-          nativeBuildInputs = [ pkgs.makeWrapper ];
-          postBuild = ''
-            makeWrapper $out/bin/rustic $out/bin/${wrapperName} \
-              --add-flags '-P' \
-              --add-flags ${escapeShellArg wrapperName} \
-              --chdir ${escapeShellArg configDir}
-          '';
-          meta = {
-            mainProgram = wrapperName;
-            inherit (backup.package.meta) platforms;
-          };
-        };
+      configs = mapAttrs mkBackupConfig cfg.backups;
+      configFiles = mapAttrs (
+        name: _: format.generate "rustic-backup-${name}.toml" configs.${name}
+      ) cfg.backups;
+      configDir = pkgs.linkFarmFromDrvs "rustic-config.d" (builtins.attrValues configFiles);
     in
-    {
-      options.services.rustic.backups = mkOption {
-        type = types.attrsOf (
-          types.submodule (
-            { name, ... }:
 
-            {
+    {
+      options.services.rustic = {
+        passwordFile = mkOption {
+          type = types.path;
+        };
+
+        basePath = mkOption {
+          type = types.path;
+          default = "/var/backup";
+        };
+
+        backups = mkOption {
+          type = types.attrsOf (
+            types.submodule {
               freeformType = format.type;
 
               options = {
-                package = mkPackageOption pkgs "rustic" { };
-
-                repositoryPath = mkOption {
-                  type = types.path;
-                  default = "/var/backup/rustic/${name}";
-                  defaultText = lib.literalExpression "/var/backup/rustic/\${name}";
-                  description = ''
-                    Path to the rustic repository. The directory is initialised
-                    automatically on first run if it doesn't exist.
-                  '';
-                };
-
                 paths = mkOption {
                   type = types.listOf types.path;
                   default = [ ];
-                  description = ''
-                    Paths to back up. Mutually exclusive with
-                    {option}`services.rustic.backups.<name>.command`.
-                  '';
                 };
 
                 exclude = mkOption {
-                  type = types.listOf (types.strMatching ''^[^\!].+'');
+                  type = types.listOf types.path;
                   default = [ ];
-                  description = ''
-                    Glob patterns to exclude from the backup. An bang in front
-                    is added automatically.
-                  '';
                 };
 
                 command = mkOption {
                   type = types.str;
                   default = "";
-                  description = ''
-                    Command whose stdout is captured as the backup.
-                    Mutually exclusive with {option}`services.rustic.backups.<name>.paths`.
-                  '';
                 };
 
                 timerConfig = mkOption {
-                  type = types.attrsOf unitOption;
+                  type = types.attrsOf types.anything;
                   default = {
                     OnCalendar = "daily";
                     Persistent = true;
                     RandomizedDelaySec = "30min";
                   };
-                  defaultText = lib.literalExpression ''
-                    {
-                      OnCalendar = "daily";
-                      Persistent = true;
-                      RandomizedDelaySec = "30min";
-                    }
-                  '';
-                  description = ''
-                    Configuration for the systemd timer.
-                    See {manpage}`systemd.timer(5)` for the available options.
-                  '';
                 };
               };
             }
-          )
-        );
-        default = { };
-        description = ''
-          Rustic backup definitions, indexed by name. Each entry generates
-          a `rustic-<name>` systemd service and timer, plus a `rustic-<name>`
-          wrapper script in {option}`environment.systemPackages` for manual
-          invocations.
-        '';
+          );
+          default = { };
+        };
       };
 
-      config = mkIf (cfg.backups != { }) {
+      config = {
         assertions = [
           {
-            assertion = lib.all (
-              backup:
-              (backup.paths != [ ] && backup.command == "") || (backup.paths == [ ] && backup.command != "")
-            ) (builtins.attrValues cfg.backups);
+            assertion =
+              cfg.backups != { }
+              -> lib.all (
+                backup:
+                (backup.paths != [ ] && backup.command == "") || (backup.paths == [ ] && backup.command != "")
+              ) (builtins.attrValues cfg.backups);
             message = ''
-              Exactly one of `paths` or `command` must be set for each {option}`services.rustic.backups.<name>`.
+              At least one backup path or command must be specified in config.services.rustic.backups.<name>
             '';
           }
         ];
 
-        environment.systemPackages = mapAttrsToList mkWrapper cfg.backups;
+        nixpkgs.overlays = [ self.overlays.rustic ];
+
+        environment.systemPackages = map (
+          name:
+
+          let
+            wrapperName = "rustic-backup-${name}";
+          in
+
+          pkgs.symlinkJoin {
+            pname = wrapperName;
+            inherit (pkgs.rustic) version;
+            paths = [ pkgs.rustic ];
+            nativeBuildInputs = [ pkgs.makeWrapper ];
+            postBuild = ''
+              makeWrapper $out/bin/rustic $out/bin/${wrapperName} \
+                --add-flags '-P' \
+                --add-flags '${wrapperName}' \
+                --chdir "${configDir}"
+            '';
+
+            meta.mainProgram = wrapperName;
+          }
+        ) (builtins.attrNames cfg.backups);
 
         systemd.services = mapAttrs' mkBackupService cfg.backups;
         systemd.timers = mapAttrs' mkBackupTimer cfg.backups;
       };
     };
+
+  modules.nixos.sops =
+    {
+      lib,
+      options,
+      config,
+      ...
+    }:
+
+    let
+      inherit (lib) optionalAttrs;
+    in
+
+    {
+      config = optionalAttrs (options ? services.rustic) {
+        sops.secrets."rustic/password".sopsFile = ./secrets.yaml;
+        services.rustic.passwordFile = config.sops.secrets."rustic/password".path;
+      };
+    };
+
+  perSystem =
+    { pkgs, ... }:
+
+    {
+      packages.rustic = pkgs.callPackage (
+        {
+          lib,
+          stdenv,
+          fetchFromGitHub,
+          rustPlatform,
+          installShellFiles,
+          nix-update-script,
+          tzdata,
+          fuse3,
+          aws-lc,
+          zstd,
+          pkg-config,
+        }:
+
+        rustPlatform.buildRustPackage (finalAttrs: {
+          pname = "rustic";
+          version = "0.11.4";
+
+          src = fetchFromGitHub {
+            owner = "rustic-rs";
+            repo = "rustic";
+            tag = "v${finalAttrs.version}";
+            hash = "sha256-d7ZAmIou8NFnx1T7CxnSqIRg8VuVeS0BXij023PElVE=";
+          };
+
+          cargoHash = "sha256-o6tQdAuwawmhhi93dPeg9l5WGekqDKkJS7HCToyniJ0=";
+
+          buildFeatures = lib.optionals stdenv.hostPlatform.isLinux [ "mount" ];
+          checkFeatures = lib.subtractLists [ "mount" ] finalAttrs.buildFeatures; # we do not want `mount` during unit tests because it breaks rustic's test snapshots
+
+          nativeBuildInputs = [
+            installShellFiles
+            pkg-config
+          ];
+
+          buildInputs = lib.optionals stdenv.hostPlatform.isLinux [ fuse3 ] ++ [
+            aws-lc
+            zstd
+          ];
+
+          nativeCheckInputs = [ tzdata ];
+
+          postInstall = lib.optionalString (stdenv.buildPlatform.canExecute stdenv.hostPlatform) ''
+            installShellCompletion --cmd rustic \
+              --bash <($out/bin/rustic completions bash) \
+              --fish <($out/bin/rustic completions fish) \
+              --zsh <($out/bin/rustic completions zsh)
+          '';
+
+          # We set TZDIR to avoid this warning during unit tests:
+          # > [WARN] could not find zoneinfo, concatenated tzdata or bundled time zone database
+          # This warning causes the check phase to fail.
+          preCheck = ''
+            export TZDIR=${tzdata}/share/zoneinfo
+          '';
+
+          passthru.updateScript = nix-update-script { };
+
+          meta = {
+            homepage = "https://github.com/rustic-rs/rustic";
+            changelog = "https://github.com/rustic-rs/rustic/blob/${finalAttrs.src.rev}/CHANGELOG.md";
+            description = "Fast, encrypted, deduplicated backups powered by pure Rust";
+            mainProgram = "rustic";
+            platforms = lib.platforms.all;
+            license = [
+              lib.licenses.mit
+              lib.licenses.asl20
+            ];
+            maintainers = [
+              lib.maintainers.nobbz
+              lib.maintainers.pmw
+            ];
+          };
+        })
+      ) { };
+    };
+
+  overlays.rustic = { config, ... }: {
+    inherit (config.packages) rustic;
+  };
 }

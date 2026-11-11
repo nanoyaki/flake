@@ -30,7 +30,7 @@
         hardware.amdgpu = {
           initrd.enable = true;
           opencl.enable = true;
-          zluda.enable = true;
+          zluda.enable = false;
           overdrive.enable = true;
           overdrive.ppfeaturemask = "0xffffffff";
         };

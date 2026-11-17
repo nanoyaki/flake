@@ -30,37 +30,11 @@
         programs.dconf.profiles.user.databases = [
           { settings."org/gnome/desktop/interface".color-scheme = "prefer-dark"; }
         ];
+
+        environment.systemPackages = [
+          (withSystem config.nixpkgs.hostPlatform.system ({ config, ... }: config.packages.cursor))
+        ];
       };
-    };
-
-  configurations.home."hana@himawari" = {
-    imports = [ config.modules.home.theme ];
-  };
-
-  configurations.home."hana@shirayuri" = {
-    imports = [ config.modules.home.theme ];
-  };
-
-  modules.home.theme =
-    { lib, pkgs, ... }:
-
-    let
-      inherit (lib) mkDefault;
-    in
-
-    {
-      home.pointerCursor = mkDefault {
-        enable = true;
-        x11.enable = true;
-        gtk.enable = true;
-
-        size = 32;
-        name = "Wii-Pointer-P1";
-        package = withSystem pkgs.stdenv.hostPlatform.system ({ config, ... }: config.packages.cursor);
-      };
-
-      dconf.enable = true;
-      dconf.settings."org/gnome/desktop/interface".color-scheme = mkDefault "prefer-dark";
     };
 
   perSystem =

@@ -1,19 +1,19 @@
 { config, ... }:
 
 {
-  configurations.home."hana@himawari" = {
-    imports = [ config.modules.home.thunderbird ];
+  configurations.nixos.himawari = {
+    imports = [ config.modules.nixos.thunderbird ];
   };
 
-  configurations.home."hana@shirayuri" = {
-    imports = [ config.modules.home.thunderbird ];
+  configurations.nixos.shirayuri = {
+    imports = [ config.modules.nixos.thunderbird ];
   };
 
-  modules.home.thunderbird = {
+  modules.nixos.thunderbird = _: {
     programs.thunderbird.enable = true;
   };
 
-  modules.home.xdg =
+  modules.nixos.xdg =
     { lib, config, ... }:
 
     let
@@ -22,7 +22,7 @@
 
     {
       config = mkIf config.programs.thunderbird.enable {
-        xdg.mimeApps.defaultApplications = {
+        xdg.mime.defaultApplications = {
           "message/rfc822" = "thunderbird.desktop";
           "x-scheme-handler/mailto" = "thunderbird.desktop";
           "x-scheme-handler/mid" = "thunderbird.desktop";

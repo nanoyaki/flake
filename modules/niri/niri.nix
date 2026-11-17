@@ -1,12 +1,15 @@
-{
-  inputs,
-  lib,
-  config,
-  ...
-}:
+{ lib, config, ... }@flake:
 
 let
-  inherit (lib) optionals optionalAttrs;
+  inherit (lib)
+    optionals
+    optionalAttrs
+    mkIf
+    mkMerge
+    mkOption
+    types
+    getExe
+    ;
 
   mkWindowRules =
     {
@@ -48,109 +51,343 @@ let
         opacity = 0.7;
       }
     ];
+
+  mkMode = attrs: "${toString attrs.width}x${toString attrs.height}@${toString attrs.refresh}";
 in
 
 {
-  flake-file.inputs.niri.url = "github:nanoyaki/niri-flake/fix/infinite-recursion";
-
   configurations.nixos.himawari = {
     imports = [ config.modules.nixos.niri ];
   };
 
   configurations.nixos.shirayuri = {
     imports = [ config.modules.nixos.niri ];
+
+    programs.niri.settings = {
+      outputs."DP-1" = {
+        mode = mkMode {
+          width = 1920;
+          height = 1080;
+          refresh = 144.001;
+        };
+
+        scale = 1.0;
+        position = _: {
+          props.x = 0;
+          props.y = 0;
+        };
+        variable-refresh-rate = _: { };
+        focus-at-startup = _: { };
+      };
+
+      outputs."HDMI-A-1" = {
+        mode = mkMode {
+          width = 1920;
+          height = 1080;
+          refresh = 60.000;
+        };
+
+        scale = 1.0;
+        position = _: {
+          props.x = 1920;
+          props.y = 0;
+        };
+      };
+    };
   };
 
   modules.nixos.niri =
-    {
-      lib,
-      pkgs,
-      config,
-      ...
-    }:
-
-    let
-      inherit (lib) mkOption types;
-    in
+    { config, ... }:
 
     {
-      imports = [ inputs.niri.nixosModules.niri ];
+      imports = [ flake.config.modules.wrappers.niri.install ];
 
-      options.programs.niri.requiredPackages = mkOption {
-        type = types.listOf types.package;
-        default = with pkgs; [
-          xwayland-satellite
-          brightnessctl
-          wireplumber
-          nautilus
-        ];
-        defaultText = "with pkgs; [ xwayland-satellite brightnessctl ]";
-      };
-
-      config = {
-        services.upower.enable = true;
-        programs.niri.enable = true;
-
-        programs.nautilus-open-any-terminal.enable = true;
-        programs.nautilus-open-any-terminal.terminal = "alacritty";
-
-        # TODO: factor out into it's own module
-        programs.xwayland.enable = true;
-        environment.systemPackages = config.programs.niri.requiredPackages;
-      };
-    };
-
-  configurations.home."hana@himawari" = {
-    imports = [ config.modules.home.niri ];
-  };
-
-  configurations.home."hana@shirayuri" = {
-    imports = [ config.modules.home.niri ];
-
-    programs.niri.settings.outputs."DP-1" = {
-      mode = {
-        width = 1920;
-        height = 1080;
-        refresh = 144.001;
-      };
-
-      scale = 1.0;
-      position.x = 0;
-      position.y = 0;
-      variable-refresh-rate = true;
-      focus-at-startup = true;
-    };
-
-    programs.niri.settings.outputs."HDMI-A-1" = {
-      mode = {
-        width = 1920;
-        height = 1080;
-        refresh = 60.000;
-      };
-
-      scale = 1.0;
-      position.x = 1920;
-      position.y = 0;
-    };
-  };
-
-  modules.home.niri =
-    { lib, config, ... }:
-
-    let
-      inherit (lib) optional;
-      inherit (config.lib.niri) actions;
-    in
-
-    {
-      imports = [ inputs.niri.homeModules.niri ];
-
+      services.upower.enable = true;
       programs.niri.enable = true;
-      programs.niri.settings = {
+      programs.niri.package = config.wrappers.niri.wrapper;
+
+      programs.nautilus-open-any-terminal = mkIf (config.programs.alacritty.enable or false) {
+        enable = true;
+        terminal = "alacritty";
+      };
+
+      programs.xwayland.enable = true;
+    };
+
+  modules.wrappers.niri =
+    { wlib, pkgs, ... }@wrapper:
+
+    {
+      imports = [ wlib.wrapperModules.niri ];
+
+      runtimePkgs = with pkgs; [
+        wireplumber
+        xwayland-satellite
+        brightnessctl
+        nautilus
+      ];
+
+      install.modules.nixos =
+        { pkgs, config, ... }:
+
+        let
+          msg =
+            action:
+            [
+              "noctalia"
+              "msg"
+            ]
+            ++ action;
+        in
+
+        {
+          options.programs.niri.settings = mkOption {
+            type = types.submodule { freeformType = wlib.types.attrsRecursive; };
+            default = { };
+          };
+
+          config = wrapper.config.install.mkWrapperExtension "niri-integrations" (_: {
+            config = mkMerge [
+              { inherit (config.programs.niri) settings; }
+              (mkIf config.programs.noctalia.enable {
+                settings = {
+                  window-rules = [
+                    {
+                      geometry-corner-radius = 20;
+                      clip-to-geometry = true;
+                    }
+                    {
+                      matches = [ { app-id = "dev.noctalia.Noctalia"; } ];
+                      open-floating = true;
+                      default-column-width.fixed = 1080;
+                      default-window-height.fixed = 920;
+                    }
+                  ];
+
+                  spawn-at-startup = [ "noctalia" ];
+
+                  layer-rules = [
+                    # Blurry copy of the wallpaper in the overview
+                    {
+                      matches = [ { namespace = "^noctalia-backdrop"; } ];
+                      place-within-backdrop = true;
+                    }
+                    # More blur
+                    {
+                      matches = [
+                        { namespace = ''^noctalia-(bar-[^\"]+|notification|dock|panel|attached-panel|osd)$''; }
+                      ];
+                      background-effect.xray = false;
+                    }
+                    {
+                      matches = [ { namespace = "noctalia-window-switcher"; } ];
+                      background-effect.blur = true;
+                      background-effect.xray = false;
+                    }
+                  ];
+
+                  debug.honor-xdg-activation-with-invalid-serial = { };
+
+                  binds = {
+                    "Mod+Space".spawn = msg [
+                      "panel-toggle"
+                      "launcher"
+                    ];
+                    "Mod+S".spawn = msg [
+                      "panel-toggle"
+                      "control-center"
+                    ];
+                    "Mod+V".spawn = msg [
+                      "panel-toggle"
+                      "clipboard"
+                    ];
+                    "Mod+Minus".spawn = msg [ "settings-toggle" ];
+                    "Alt+Tab".spawn = msg [
+                      "window-switcher"
+                    ];
+
+                    # Audio
+                    XF86AudioMicMute.spawn = msg [ "mic-mute" ];
+                    XF86AudioMute.spawn = msg [ "volume-mute" ];
+                    XF86AudioRaiseVolume.spawn = msg [
+                      "volume-up"
+                      "5"
+                    ];
+                    XF86AudioLowerVolume.spawn = msg [
+                      "volume-down"
+                      "5"
+                    ];
+
+                    # Brightness
+                    XF86MonBrightnessUp.spawn = msg [
+                      "brightness-up"
+                      "5"
+                    ];
+                    XF86MonBrightnessDown.spawn = msg [
+                      "brightness-down"
+                      "5"
+                    ];
+                  };
+                };
+              })
+              (mkIf config.services.oo7.enable {
+                settings.spawn-at-startup = [ "oo7-daemon" ];
+              })
+              (mkIf (config.programs.noctalia.enable && config.services.oo7.enable) (
+                let
+                  lock = getExe (pkgs.writeShellScriptBin "lock" "oo7-cli lock && noctalia msg session lock");
+                in
+                {
+                  settings.binds."Mod+L".spawn = lock;
+
+                  settings.switch-events.lid-close.spawn = lock;
+                }
+              ))
+              (mkIf ((!config.programs.noctalia.enable) && config.services.oo7.enable) {
+                settings.binds."Mod+L".spawn = [
+                  "oo7-cli"
+                  "lock"
+                ];
+
+                settings.switch-events.lid-close.spawn = [
+                  "oo7-cli"
+                  "lock"
+                ];
+              })
+              (mkIf (config.programs.noctalia.enable && (!config.services.oo7.enable)) {
+                settings.binds."Mod+L".spawn = msg [
+                  "session"
+                  "lock"
+                ];
+
+                settings.switch-events.lid-close.spawn = msg [
+                  "session"
+                  "lock"
+                ];
+              })
+              (mkIf (!config.programs.noctalia.enable) {
+                settings.binds = {
+                  XF86AudioRaiseVolume.allow-when-locked = true;
+                  XF86AudioRaiseVolume.spawn = [
+                    "wpctl"
+                    "set-volume"
+                    "@DEFAULT_AUDIO_SINK@"
+                    "0.05+"
+                  ];
+
+                  XF86AudioLowerVolume.allow-when-locked = true;
+                  XF86AudioLowerVolume.spawn = [
+                    "wpctl"
+                    "set-volume"
+                    "@DEFAULT_AUDIO_SINK@"
+                    "0.05-"
+                  ];
+
+                  XF86AudioMute.allow-when-locked = true;
+                  XF86AudioMute.spawn = [
+                    "wpctl"
+                    "set-mute"
+                    "@DEFAULT_AUDIO_SINK@"
+                    "toggle"
+                  ];
+
+                  XF86AudioMicMute.allow-when-locked = true;
+                  XF86AudioMicMute.spawn = [
+                    "wpctl"
+                    "set-mute"
+                    "@DEFAULT_AUDIO_SOURCE@"
+                    "toggle"
+                  ];
+
+                  # Brightness
+                  XF86MonBrightnessUp.allow-when-locked = true;
+                  XF86MonBrightnessUp.spawn = [
+                    "brightnessctl"
+                    "s"
+                    "+5%"
+                  ];
+
+                  XF86MonBrightnessDown.allow-when-locked = true;
+                  XF86MonBrightnessDown.spawn = [
+                    "brightnessctl"
+                    "s"
+                    "5%-"
+                  ];
+                };
+              })
+              # option might not exist
+              (mkIf (config.programs.alacritty.enable or false) {
+                settings = {
+                  spawn-at-startup = [ "alacritty" ];
+                  binds."Mod+T".spawn = "alacritty";
+                  window-rules = mkWindowRules {
+                    app-id = "^Alacritty$";
+                    open-on-workspace = "term";
+                    blur = true;
+                  };
+                };
+              })
+              (mkIf config.programs.firefox.enable {
+                settings.spawn-at-startup = [ "firefox" ];
+                settings.window-rules = mkWindowRules {
+                  app-id = "^firefox$";
+                  open-on-workspace = "browser";
+                };
+              })
+              (mkIf config.programs.thunderbird.enable {
+                settings.spawn-at-startup = [ "thunderbird" ];
+                settings.window-rules = mkWindowRules {
+                  app-id = "^thunderbird$";
+                  open-on-workspace = "mail";
+                };
+              })
+              (mkIf (config.programs.zed-editor.enable or false) {
+                settings.window-rules = mkWindowRules {
+                  app-id = "dev.zed.Zed";
+                  open-on-workspace = "term";
+                  blur = true;
+                };
+              })
+              (mkIf (config.i18n.inputMethod.type == "fcitx5") {
+                settings.spawn-at-startup = [
+                  [
+                    "fcitx5"
+                    "-d"
+                    "--replace"
+                  ]
+                ];
+              })
+              (mkIf (config.programs.equibop.enable or false) {
+                settings.spawn-at-startup = [ "equibop" ];
+                settings.window-rules = mkWindowRules {
+                  app-id = "^equibop$";
+                  open-on-workspace = "chat";
+                };
+              })
+              (mkIf (config.programs.signal.enable or false) {
+                settings.spawn-at-startup = [ "signal-desktop" ];
+                settings.window-rules = mkWindowRules {
+                  app-id = "^signal$";
+                  open-on-workspace = "chat";
+                };
+              })
+              (mkIf (config.programs.fluffychat.enable or false) {
+                settings.spawn-at-startup = [ "fluffychat" ];
+                settings.window-rules = mkWindowRules {
+                  app-id = "^fluffychat$";
+                  open-on-workspace = "chat";
+                };
+              })
+            ];
+          });
+        };
+
+      settings = {
         workspaces = {
-          "01-browser".name = "browser";
-          "02-term".name = "term";
-          "03-chat".name = "chat";
+          browser = { };
+          term = { };
+          chat = { };
+          mail = { };
         };
 
         blur = {
@@ -181,35 +418,30 @@ in
             matches = [ { app-id = "^Sable$"; } ];
             open-on-workspace = "chat";
           }
-        ]
-        ++ optional (!config.programs.noctalia.enable) {
-          geometry-corner-radius = {
-            bottom-left = 16.0;
-            bottom-right = 16.0;
-            top-left = 16.0;
-            top-right = 16.0;
-          };
-          clip-to-geometry = true;
-        };
+        ];
 
         layout = {
-          focus-ring.enable = false;
+          focus-ring.off = _: { };
           background-color = "transparent";
 
           border = {
-            enable = true;
+            off = _: { };
             width = 0;
-            active.gradient = {
-              angle = 0;
-              from = "oklch(0.8025 0.1203 226.51)";
-              to = "oklch(0.8118 0.0912 6.32)";
-              in' = "oklch shorter hue";
+            active-gradient = _: {
+              props = {
+                angle = 0;
+                from = "oklch(0.8025 0.1203 226.51 / 20%)";
+                to = "oklch(0.8118 0.0912 6.32 / 20%)";
+                "in" = "oklch shorter hue";
+              };
             };
-            inactive.gradient = {
-              angle = 0;
-              from = "oklch(0.8025 0.1203 226.51 / 20%)";
-              to = "oklch(0.8118 0.0912 6.32 / 20%)";
-              in' = "oklch shorter hue";
+            inactive-gradient = _: {
+              props = {
+                angle = 0;
+                from = "oklch(0.8025 0.1203 226.51 / 20%)";
+                to = "oklch(0.8118 0.0912 6.32 / 20%)";
+                "in" = "oklch shorter hue";
+              };
             };
           };
 
@@ -245,105 +477,63 @@ in
             gap = -12.0;
             gaps-between-tabs = 10.0;
             width = 4.0;
-            length.total-proportion = 0.1;
+            length = _: { props.total-proportion = 0.1; };
           };
         };
         overview.zoom = 0.3;
         binds = {
-          "Mod+Shift+X".action.quit.skip-confirmation = false;
-          "Mod+Shift+Q".action = actions.close-window;
-          F11.action = actions.show-hotkey-overlay;
-          "Mod+F11".action = actions.maximize-column;
-          "Mod+Shift+F11".action = actions.fullscreen-window;
-          "Mod+W".action = actions.switch-preset-column-width;
-          "Mod+Shift+W".action = actions.switch-preset-window-height;
-          "Mod+Shift+Space".action = actions.toggle-window-floating;
-          "Mod+Tab".action = actions.toggle-overview;
+          "Mod+Shift+X".quit = _: { props.skip-confirmation = false; };
+          "Mod+Shift+Q".close-window = _: { };
+          F11.show-hotkey-overlay = _: { };
+          "Mod+F11".maximize-column = _: { };
+          "Mod+Shift+F11".fullscreen-window = _: { };
+          "Mod+W".switch-preset-column-width = _: { };
+          "Mod+Shift+W".switch-preset-window-height = _: { };
+          "Mod+Shift+Space".toggle-window-floating = _: { };
+          "Mod+Tab".toggle-overview = _: { };
 
-          "Mod+1".action = actions.focus-workspace "browser";
-          "Mod+2".action = actions.focus-workspace "chat";
-          "Mod+3".action = actions.focus-workspace "term";
+          "Mod+1".focus-workspace = "browser";
+          "Mod+2".focus-workspace = "chat";
+          "Mod+3".focus-workspace = "term";
+          "Mod+4".focus-workspace = "mail";
 
-          "Mod+Left".action = actions.focus-column-or-monitor-left;
-          "Mod+Right".action = actions.focus-column-or-monitor-right;
-          "Mod+Up".action = actions.focus-window-or-workspace-up;
-          "Mod+Down".action = actions.focus-window-or-workspace-down;
+          "Mod+Left".focus-column-or-monitor-left = _: { };
+          "Mod+Right".focus-column-or-monitor-right = _: { };
+          "Mod+Up".focus-window-or-workspace-up = _: { };
+          "Mod+Down".focus-window-or-workspace-down = _: { };
 
-          "Mod+Shift+Left".action = actions.move-column-left-or-to-monitor-left;
-          "Mod+Shift+Right".action = actions.move-column-right-or-to-monitor-right;
-          "Mod+Shift+Up".action = actions.move-column-to-workspace-up;
-          "Mod+Shift+Down".action = actions.move-column-to-workspace-down;
+          "Mod+Shift+Left".move-column-left-or-to-monitor-left = _: { };
+          "Mod+Shift+Right".move-column-right-or-to-monitor-right = _: { };
+          "Mod+Shift+Up".move-column-to-workspace-up = _: { };
+          "Mod+Shift+Down".move-column-to-workspace-down = _: { };
 
-          "Mod+Control+Left".action = actions.swap-window-left;
-          "Mod+Control+Right".action = actions.swap-window-right;
-          "Mod+Control+Up".action = actions.move-window-up-or-to-workspace-up;
-          "Mod+Control+Down".action = actions.move-window-down-or-to-workspace-down;
+          "Mod+Control+Left".swap-window-left = _: { };
+          "Mod+Control+Right".swap-window-right = _: { };
+          "Mod+Control+Up".move-window-up-or-to-workspace-up = _: { };
+          "Mod+Control+Down".move-window-down-or-to-workspace-down = _: { };
 
-          "Mod+Comma".action = actions.consume-or-expel-window-left;
-          "Mod+Period".action = actions.consume-or-expel-window-right;
+          "Mod+Comma".consume-or-expel-window-left = _: { };
+          "Mod+Period".consume-or-expel-window-right = _: { };
 
-          Print.action.screenshot-screen = [ ];
-          "Mod+Shift+S".action.screenshot = [ ];
-        }
-        // (lib.optionalAttrs (!config.programs.noctalia.enable) {
-          XF86AudioRaiseVolume.allow-when-locked = true;
-          XF86AudioRaiseVolume.action.spawn = [
-            "wpctl"
-            "set-volume"
-            "@DEFAULT_AUDIO_SINK@"
-            "0.05+"
-          ];
+          Print.screenshot-screen = _: { };
+          "Mod+Shift+S".screenshot = _: { };
+        };
 
-          XF86AudioLowerVolume.allow-when-locked = true;
-          XF86AudioLowerVolume.action.spawn = [
-            "wpctl"
-            "set-volume"
-            "@DEFAULT_AUDIO_SINK@"
-            "0.05-"
-          ];
-
-          XF86AudioMute.allow-when-locked = true;
-          XF86AudioMute.action.spawn = [
-            "wpctl"
-            "set-mute"
-            "@DEFAULT_AUDIO_SINK@"
-            "toggle"
-          ];
-
-          XF86AudioMicMute.allow-when-locked = true;
-          XF86AudioMicMute.action.spawn = [
-            "wpctl"
-            "set-mute"
-            "@DEFAULT_AUDIO_SOURCE@"
-            "toggle"
-          ];
-
-          # Brightness
-          XF86MonBrightnessUp.allow-when-locked = true;
-          XF86MonBrightnessUp.action.spawn = [
-            "brightnessctl"
-            "s"
-            "+5%"
-          ];
-
-          XF86MonBrightnessDown.allow-when-locked = true;
-          XF86MonBrightnessDown.action.spawn = [
-            "brightnessctl"
-            "s"
-            "5%-"
-          ];
-        });
-
-        spawn-at-startup = [ { command = [ "xwayland-satellite" ]; } ];
+        spawn-at-startup = [ "xwayland-satellite" ];
 
         input = {
-          touchpad.natural-scroll = true;
-          focus-follows-mouse.enable = true;
+          touchpad.tap = _: { };
+          touchpad.natural-scroll = _: { };
+          mouse.accel-profile = "flat";
+          focus-follows-mouse = _: { props.max-scroll-amount = "20%"; };
+          warp-mouse-to-focus = _: { props.mode = "center-xy"; };
           keyboard.xkb.layout = "de";
         };
 
-        cursor.theme = "Wii-Pointer-P1";
-        cursor.size = 36;
+        cursor = {
+          xcursor-theme = "Wii-Pointer-P1";
+          xcursor-size = 36;
+        };
 
         environment = {
           CLUTTER_BACKEND = "wayland";
@@ -353,341 +543,6 @@ in
           QT_WAYLAND_DISABLE_WINDOWDECORATION = "1";
           SDL_VIDEODRIVER = "wayland";
         };
-      };
-    };
-
-  modules.home.noctalia =
-    {
-      lib,
-      options,
-      config,
-      ...
-    }:
-
-    let
-      inherit (lib) mkIf mapAttrs;
-    in
-
-    {
-      config = mkIf config.programs.niri.enable {
-        programs.niri.settings = {
-          spawn-at-startup = [ { command = [ "noctalia" ]; } ];
-
-          layer-rules = [
-            # Blurry copy of the wallpaper in the overview
-            {
-              matches = [ { namespace = "^noctalia-backdrop"; } ];
-              place-within-backdrop = true;
-            }
-            # More blur
-            {
-              matches = [
-                { namespace = ''^noctalia-(bar-[^\"]+|notification|dock|panel|attached-panel|osd)$''; }
-              ];
-              background-effect.xray = false;
-            }
-            {
-              matches = [ { namespace = "noctalia-window-switcher"; } ];
-              background-effect.blur = true;
-              background-effect.xray = false;
-            }
-          ];
-
-          window-rules = [
-            {
-              geometry-corner-radius = {
-                bottom-left = 20.0;
-                bottom-right = 20.0;
-                top-left = 20.0;
-                top-right = 20.0;
-              };
-              clip-to-geometry = true;
-            }
-            {
-              matches = [ { app-id = "dev.noctalia.Noctalia"; } ];
-              open-floating = true;
-              default-column-width.fixed = 1080;
-              default-window-height.fixed = 920;
-            }
-          ];
-
-          debug.honor-xdg-activation-with-invalid-serial = { };
-
-          binds =
-            (optionalAttrs (!(options ? programs.oo7.enable) || !config.programs.oo7.enable) {
-              "Mod+L".action.spawn = [
-                "noctalia"
-                "msg"
-                "session"
-                "lock"
-              ];
-            })
-            //
-              mapAttrs
-                (
-                  key: cfg:
-                  if cfg ? action.spawn then
-                    cfg
-                    // {
-                      action.spawn = [
-                        "noctalia"
-                        "msg"
-                      ]
-                      ++ cfg.action.spawn;
-                    }
-                  else
-                    cfg
-                )
-                {
-                  "Mod+Space".action.spawn = [
-                    "panel-toggle"
-                    "launcher"
-                  ];
-                  "Mod+S".action.spawn = [
-                    "panel-toggle"
-                    "control-center"
-                  ];
-                  "Mod+V".action.spawn = [
-                    "panel-toggle"
-                    "clipboard"
-                  ];
-                  "Mod+Minus".action.spawn = [ "settings-toggle" ];
-                  "Alt+Tab".action.spawn = [
-                    "window-switcher"
-                  ];
-
-                  XF86AudioMicMute.action.spawn = [ "mic-mute" ];
-                  XF86AudioMute.action.spawn = [ "volume-mute" ];
-                  XF86AudioRaiseVolume.action.spawn = [
-                    "volume-up"
-                    "5"
-                  ];
-                  XF86AudioLowerVolume.action.spawn = [
-                    "volume-down"
-                    "5"
-                  ];
-
-                  # Brightness
-                  XF86MonBrightnessUp.action.spawn = [
-                    "brightness-up"
-                    "5"
-                  ];
-                  XF86MonBrightnessDown.action.spawn = [
-                    "brightness-down"
-                    "5"
-                  ];
-                };
-
-          switch-events = optionalAttrs (!(options ? programs.oo7.enable) || !config.programs.oo7.enable) {
-            lid-close.action.spawn = [
-              "noctalia"
-              "msg"
-              "session"
-              "lock"
-            ];
-          };
-        };
-      };
-    };
-
-  modules.home.alacritty =
-    { lib, config, ... }:
-
-    let
-      inherit (lib) mkIf;
-    in
-
-    {
-      config = mkIf config.programs.niri.enable {
-        programs.niri.settings.spawn-at-startup = [ { command = [ "alacritty" ]; } ];
-        programs.niri.settings.binds."Mod+T".action.spawn = "alacritty";
-        programs.niri.settings.window-rules = mkWindowRules {
-          app-id = "^Alacritty$";
-          open-on-workspace = "term";
-          blur = true;
-        };
-      };
-    };
-
-  modules.home.firefox =
-    { lib, config, ... }:
-
-    let
-      inherit (lib) mkIf;
-    in
-
-    {
-      config = mkIf config.programs.niri.enable {
-        programs.niri.settings.spawn-at-startup = [ { command = [ "firefox" ]; } ];
-        programs.niri.settings.window-rules = mkWindowRules {
-          app-id = "^firefox$";
-          open-on-workspace = "browser";
-        };
-      };
-    };
-
-  modules.home.thunderbird =
-    { lib, config, ... }:
-
-    let
-      inherit (lib) mkIf;
-    in
-
-    {
-      config = mkIf config.programs.niri.enable {
-        programs.niri.settings.spawn-at-startup = [ { command = [ "thunderbird" ]; } ];
-        programs.niri.settings.window-rules = mkWindowRules {
-          app-id = "^thunderbird$";
-          open-on-workspace = "chat";
-        };
-      };
-    };
-
-  modules.home.zed =
-    { lib, config, ... }:
-
-    let
-      inherit (lib) mkIf;
-    in
-
-    {
-      config = mkIf config.programs.niri.enable {
-        programs.niri.settings.window-rules = mkWindowRules {
-          app-id = "dev.zed.Zed";
-          open-on-workspace = "term";
-          blur = true;
-        };
-      };
-    };
-
-  modules.home.discord =
-    { lib, config, ... }:
-
-    let
-      inherit (lib) mkIf;
-    in
-
-    {
-      config = mkIf config.programs.niri.enable {
-        # programs.niri.settings.spawn-at-startup = [ { command = [ "equibop" ]; } ];
-        programs.niri.settings.window-rules = mkWindowRules {
-          app-id = "^equibop$";
-          open-on-workspace = "chat";
-          blur = true;
-        };
-      };
-    };
-
-  modules.home.signal =
-    { lib, config, ... }:
-
-    let
-      inherit (lib) mkIf;
-    in
-
-    {
-      config = mkIf config.programs.niri.enable {
-        # programs.niri.settings.spawn-at-startup = [ { command = [ "signal-desktop" ]; } ];
-        programs.niri.settings.window-rules = mkWindowRules {
-          app-id = "^signal$";
-          open-on-workspace = "chat";
-          blur = true;
-        };
-      };
-    };
-
-  modules.home.matrix-client =
-    { lib, config, ... }:
-
-    let
-      inherit (lib) mkIf;
-    in
-
-    {
-      config = mkIf config.programs.niri.enable {
-        # programs.niri.settings.spawn-at-startup = [ { command = [ "fluffychat" ]; } ];
-        programs.niri.settings.window-rules = mkWindowRules {
-          app-id = "^fluffychat$";
-          open-on-workspace = "chat";
-          blur = true;
-        };
-      };
-    };
-
-  modules.home.oo7 =
-    {
-      lib,
-      pkgs,
-      config,
-      ...
-    }:
-
-    let
-      inherit (lib)
-        mkIf
-        optionalString
-        getExe
-        ;
-    in
-
-    {
-      config = mkIf config.programs.niri.enable {
-        programs.niri.settings.spawn-at-startup = [ { command = [ "oo7-daemon" ]; } ];
-        programs.niri.settings.switch-events.lid-close.action.spawn = [
-          (getExe pkgs.bash)
-          "-c"
-          "oo7-cli lock${optionalString config.programs.noctalia.enable " && noctalia msg session lock"}"
-        ];
-        programs.niri.settings.binds."Mod+L".action.spawn = [
-          (getExe pkgs.bash)
-          "-c"
-          "oo7-cli lock${optionalString config.programs.noctalia.enable " && noctalia msg session lock"}"
-        ];
-      };
-    };
-
-  modules.home.logitech =
-    {
-      lib,
-      options,
-      config,
-      ...
-    }:
-
-    let
-      inherit (lib) mkIf;
-    in
-
-    {
-      config = mkIf ((options ? programs.solaar.enable) && config.programs.solaar.enable) {
-        programs.niri.settings.spawn-at-startup = [ { command = [ "solaar" ]; } ];
-        programs.niri.settings.input.mouse.accel-profile = "flat";
-      };
-    };
-
-  modules.home.fcitx5 =
-    {
-      lib,
-      options,
-      config,
-      ...
-    }:
-
-    let
-      inherit (lib) mkIf;
-    in
-
-    {
-      config = mkIf ((options ? programs.solaar.enable) && config.programs.solaar.enable) {
-        programs.niri.settings.spawn-at-startup = [
-          {
-            command = [
-              "fcitx5"
-              "-d"
-              "--replace"
-            ];
-          }
-        ];
       };
     };
 }

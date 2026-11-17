@@ -1,46 +1,129 @@
-{ config, ... }:
+{ lib, config, ... }@flake:
+
+let
+  inherit (lib)
+    mkOption
+    types
+    mkIf
+    mkEnableOption
+    ;
+in
 
 {
-  configurations.home."hana@himawari" = {
-    imports = [ config.modules.home.discord ];
+
+  configurations.nixos.himawari = {
+    imports = [ config.modules.nixos.equibop ];
   };
 
-  configurations.home."hana@shirayuri" = {
-    imports = [ config.modules.home.discord ];
+  configurations.nixos.shirayuri = {
+    imports = [ config.modules.nixos.equibop ];
   };
 
-  modules.home.discord = _: {
-    programs.equibop = {
-      enable = true;
-      equicord.settings.FakeNitro.enabled = true;
-      settings = {
-        # NixOS after all
-        checkUpdates = false;
+  modules.nixos.equibop =
+    { config, ... }:
 
-        appBadge = false;
-        arRPC = true;
-        customTitleBar = false;
-        disableMinSize = true;
-        splashTheming = true;
-        staticTitle = true;
-        hardwareAcceleration = true;
-        discordBranch = "stable";
+    {
+      imports = [ flake.config.modules.wrappers.equibop.install ];
+
+      options.programs.equibop.enable = mkEnableOption "equibop" // {
+        default = true;
       };
-    };
-  };
 
-  modules.home.niri =
-    { lib, config, ... }:
+      config.environment.systemPackages = [ config.wrappers.equibop.wrapper ];
+    };
+
+  modules.wrappers.equibop =
+    {
+      wlib,
+      pkgs,
+      config,
+      ...
+    }@wrapper:
 
     let
-      inherit (lib) mkIf;
+      json = pkgs.formats.json { };
     in
 
     {
-      config = mkIf config.programs.equibop.enable {
-        # Avoid the tray, use workspaces instead
-        programs.equibop.settings.tray = false;
-        programs.equibop.settings.minimizeToTray = false;
+      imports = [ wlib.modules.default ];
+
+      options = {
+        settings = mkOption {
+          type = types.submodule { freeformType = json.type; };
+          default = { };
+        };
+
+        equicord.settings = mkOption {
+          type = types.submodule {
+            freeformType = json.type;
+            options.plugins = mkOption {
+              type = types.submodule {
+                freeformType = json.type;
+                options.enabled = mkOption {
+                  type = types.bool;
+                  default = true;
+                };
+              };
+            };
+          };
+          default = { };
+        };
+      };
+
+      config = {
+        package = pkgs.equibop;
+
+        settings = {
+          # NixOS after all
+          checkUpdates = false;
+          notifyAboutUpdates = false;
+
+          appBadge = false;
+          arRPC = true;
+          customTitleBar = false;
+          disableMinSize = true;
+          splashTheming = true;
+          staticTitle = true;
+          hardwareAcceleration = true;
+          discordBranch = "stable";
+        };
+
+        equicord.settings.plugins = {
+          FakeNitro = { };
+          NoTrack = { };
+        };
+
+        constructFiles.generatedEquibopConfig = {
+          relPath = "${config.binName}-settings.json";
+          content = builtins.toJSON config.settings;
+        };
+
+        constructFiles.generatedEquicordConfig = {
+          relPath = "cord-settings.json";
+          content = builtins.toJSON config.equicord.settings;
+        };
+
+        runShell = [
+          ''
+            configHome="''${XDG_CONFIG_HOME:-$HOME/.config}/equibop"
+            mkdir -p "$configHome/settings"
+            ln -sfn ${config.constructFiles.generatedEquibopConfig.path} "$configHome/settings.json"
+            ln -sfn ${config.constructFiles.generatedEquicordConfig.path} "$configHome/settings/settings.json"
+          ''
+        ];
+
+        install.modules.nixos =
+          { config, ... }:
+
+          {
+            config = wrapper.config.install.mkWrapperExtension "equibop-integrations" (_: {
+              config = mkIf config.programs.niri.enable {
+                # Avoid the tray, use workspaces instead
+                settings.tray = false;
+                settings.minimizeToTray = false;
+              };
+            });
+          };
       };
     };
 }

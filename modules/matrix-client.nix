@@ -1,18 +1,23 @@
-{ config, ... }:
+{ lib, config, ... }:
+
+let
+  inherit (lib) mkEnableOption;
+in
 
 {
-  configurations.home."hana@himawari" = {
-    imports = [ config.modules.home.matrix-client ];
+  configurations.nixos.himawari = {
+    imports = [ config.modules.nixos.matrix-client ];
   };
 
-  configurations.home."hana@shirayuri" = {
-    imports = [ config.modules.home.matrix-client ];
+  configurations.nixos.shirayuri = {
+    imports = [ config.modules.nixos.matrix-client ];
   };
 
-  modules.home.matrix-client =
-    { pkgs, ... }:
-
-    {
-      home.packages = [ pkgs.fluffychat ];
+  modules.nixos.matrix-client = { pkgs, ... }: {
+    options.programs.fluffychat.enable = mkEnableOption "fluffychat" // {
+      default = true;
     };
+
+    config.environment.systemPackages = [ pkgs.fluffychat ];
+  };
 }

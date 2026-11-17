@@ -1,8 +1,4 @@
-{ config, ... }:
-
-let
-  flakeCfg = config;
-in
+{ config, ... }@flake:
 
 {
   configurations.nixos.himawari = {
@@ -47,7 +43,7 @@ in
     in
 
     {
-      imports = [ flakeCfg.modules.home.xdg ];
+      imports = [ flake.config.modules.home.xdg ];
 
       home.file = {
         Downloads.source = mkOutOfStoreSymlink "/mnt/os-shared/Downloads";
@@ -137,8 +133,8 @@ in
 
           config.niri = {
             default = [
-              "gtk"
               "gnome"
+              "gtk"
             ];
             "org.freedesktop.impl.portal.Access" = "gtk";
             "org.freedesktop.impl.portal.Notification" = "gtk";
@@ -163,17 +159,17 @@ in
     }:
 
     let
-      inherit (lib) mkIf optionalAttrs;
+      inherit (lib) mkIf optionalAttrs mkForce;
     in
 
     {
       config = mkIf ((options.xdg ? enable) && config.xdg.enable) {
         xdg.portal.extraPortals = [ pkgs.oo7-portal ];
         xdg.portal.config = {
-          common."org.freedesktop.impl.portal.Secret" = "oo7";
+          common."org.freedesktop.impl.portal.Secret" = mkForce "oo7";
         }
         // optionalAttrs config.programs.niri.enable {
-          niri."org.freedesktop.impl.portal.Secret" = "oo7";
+          niri."org.freedesktop.impl.portal.Secret" = mkForce "oo7";
         };
       };
     };

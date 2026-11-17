@@ -1,6 +1,10 @@
 { config, ... }:
 
 {
+  configurations.nixos.shirayuri = {
+    imports = [ config.modules.nixos.linux ];
+  };
+
   configurations.nixos.himawari = {
     imports = [ config.modules.nixos.linux ];
   };

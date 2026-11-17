@@ -27,18 +27,6 @@
       };
     };
 
-  configurations.home."hana@himawari" = {
-    imports = [ config.modules.home.alacritty ];
-  };
-
-  configurations.home."hana@shirayuri" = {
-    imports = [ config.modules.home.alacritty ];
-  };
-
-  modules.home.alacritty = {
-    programs.alacritty.enable = true;
-  };
-
   modules.nixos.plasma =
     {
       lib,

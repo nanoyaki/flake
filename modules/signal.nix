@@ -1,18 +1,26 @@
-{ config, ... }:
+{ lib, config, ... }:
+
+let
+  inherit (lib) mkEnableOption;
+in
 
 {
-  configurations.home."hana@himawari" = {
-    imports = [ config.modules.home.signal ];
+  configurations.nixos.himawari = {
+    imports = [ config.modules.nixos.signal ];
   };
 
-  configurations.home."hana@shirayuri" = {
-    imports = [ config.modules.home.signal ];
+  configurations.nixos.shirayuri = {
+    imports = [ config.modules.nixos.signal ];
   };
 
-  modules.home.signal =
+  modules.nixos.signal =
     { pkgs, ... }:
 
     {
-      home.packages = [ pkgs.signal-desktop ];
+      options.programs.signal.enable = mkEnableOption "signal" // {
+        default = true;
+      };
+
+      config.environment.systemPackages = [ pkgs.signal-desktop ];
     };
 }

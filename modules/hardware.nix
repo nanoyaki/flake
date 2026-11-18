@@ -3,9 +3,6 @@
 {
   configurations.nixos.himawari = {
     imports = [ config.modules.nixos.hardware ];
-
-    hardware.graphics.enable = false;
-    hardware.graphics.enable32Bit = false;
   };
 
   configurations.nixos.kanokoyuri = {

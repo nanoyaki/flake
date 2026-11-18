@@ -27,8 +27,8 @@
     },
     "bluetooth": [
       {
-        "index": 48,
-        "attached_to": 49,
+        "index": 49,
+        "attached_to": 50,
         "class_list": [
           "usb",
           "bluetooth"
@@ -129,8 +129,8 @@
         "module_alias": "usb:v0489pE0CDd0100dcEFdsc02dp01icE0isc01ip01in02"
       },
       {
-        "index": 50,
-        "attached_to": 49,
+        "index": 51,
+        "attached_to": 50,
         "class_list": [
           "usb",
           "bluetooth"
@@ -231,8 +231,8 @@
         "module_alias": "usb:v0489pE0CDd0100dcEFdsc02dp01icE0isc01ip01in00"
       },
       {
-        "index": 55,
-        "attached_to": 49,
+        "index": 57,
+        "attached_to": 50,
         "class_list": [
           "usb",
           "bluetooth"
@@ -821,6 +821,9 @@
         "sysfs_id": "/devices/pci0000:00/0000:00:08.1",
         "sysfs_bus_id": "0000:00:08.1",
         "sysfs_iommu_group_id": 6,
+        "unix_device_names": [
+          "/dev/input/event0"
+        ],
         "detail": {
           "function": 1,
           "command": 1031,
@@ -1269,8 +1272,8 @@
     ],
     "camera": [
       {
-        "index": 52,
-        "attached_to": 54,
+        "index": 53,
+        "attached_to": 56,
         "class_list": [
           "camera",
           "usb"
@@ -1371,8 +1374,8 @@
         "module_alias": "usb:v5986p215Fd5808dcEFdsc02dp01ic0Eisc01ip01in00"
       },
       {
-        "index": 56,
-        "attached_to": 54,
+        "index": 58,
+        "attached_to": 56,
         "class_list": [
           "camera",
           "usb"
@@ -1471,6 +1474,86 @@
           "uvcvideo"
         ],
         "module_alias": "usb:v5986p215Fd5808dcEFdsc02dp01ic0Eisc02ip01in01"
+      }
+    ],
+    "chip_card": [
+      {
+        "index": 59,
+        "attached_to": 50,
+        "class_list": [
+          "chip_card",
+          "usb"
+        ],
+        "bus_type": {
+          "hex": "0086",
+          "name": "USB",
+          "value": 134
+        },
+        "slot": {
+          "bus": 0,
+          "number": 0
+        },
+        "base_class": {
+          "hex": "010e",
+          "name": "Chipcard Reader",
+          "value": 270
+        },
+        "vendor": {
+          "hex": "349e",
+          "name": "TOKEN2",
+          "value": 13470
+        },
+        "device": {
+          "hex": "0024",
+          "name": "FIDO2 Security Key(0024)",
+          "value": 36
+        },
+        "revision": {
+          "hex": "0000",
+          "name": "1.00",
+          "value": 0
+        },
+        "model": "TOKEN2 FIDO2 Security Key(0024)",
+        "sysfs_id": "/devices/pci0000:00/0000:00:08.1/0000:04:00.4/usb3/3-1/3-1:1.1",
+        "sysfs_bus_id": "3-1:1.1",
+        "resources": [
+          {
+            "type": "baud",
+            "speed": 12000000,
+            "bits": 0,
+            "stop_bits": 0,
+            "parity": 0,
+            "handshake": 0
+          }
+        ],
+        "detail": {
+          "device_class": {
+            "hex": "0000",
+            "name": "per_interface",
+            "value": 0
+          },
+          "device_subclass": {
+            "hex": "0000",
+            "name": "per_interface",
+            "value": 0
+          },
+          "device_protocol": 0,
+          "interface_class": {
+            "hex": "000b",
+            "name": "smart_card",
+            "value": 11
+          },
+          "interface_subclass": {
+            "hex": "0000",
+            "name": "per_interface",
+            "value": 0
+          },
+          "interface_protocol": 0,
+          "interface_number": 1,
+          "interface_alternate_setting": 0
+        },
+        "hotplug": "usb",
+        "module_alias": "usb:v349Ep0024d0100dc00dsc00dp00ic0Bisc00ip00in01"
       }
     ],
     "cpu": [
@@ -1721,7 +1804,6 @@
           "/dev/disk/by-path/pci-0000:03:00.0-nvme-1",
           "/dev/nvme0n1"
         ],
-        "rom_id": "0x80",
         "resources": [
           {
             "type": "disk_geo",
@@ -1745,6 +1827,39 @@
         ],
         "driver_modules": [
           "nvme"
+        ]
+      },
+      {
+        "index": 47,
+        "attached_to": 0,
+        "class_list": [
+          "disk",
+          "block_device"
+        ],
+        "base_class": {
+          "hex": "0106",
+          "name": "Mass Storage Device",
+          "value": 262
+        },
+        "sub_class": {
+          "hex": "0000",
+          "name": "Disk",
+          "value": 0
+        },
+        "model": "Disk",
+        "sysfs_id": "/class/block/zram0",
+        "unix_device_names": [
+          "/dev/disk/by-label/zram0",
+          "/dev/disk/by-uuid/94a9ab6e-bfd9-46b1-b3de-27d2791c412b",
+          "/dev/zram0"
+        ],
+        "resources": [
+          {
+            "type": "size",
+            "unit": "sectors",
+            "value_1": 1767040,
+            "value_2": 4096
+          }
         ]
       }
     ],
@@ -1834,7 +1949,7 @@
     ],
     "hub": [
       {
-        "index": 49,
+        "index": 50,
         "attached_to": 35,
         "class_list": [
           "usb",
@@ -1856,7 +1971,7 @@
         },
         "vendor": {
           "hex": "1d6b",
-          "name": "Linux 6.18.50 xhci-hcd",
+          "name": "Linux 7.3.4 xhci-hcd",
           "value": 7531
         },
         "device": {
@@ -1866,11 +1981,11 @@
         },
         "revision": {
           "hex": "0000",
-          "name": "6.18",
+          "name": "7.03",
           "value": 0
         },
         "serial": "0000:04:00.4",
-        "model": "Linux 6.18.50 xhci-hcd xHCI Host Controller",
+        "model": "Linux 7.3.4 xhci-hcd xHCI Host Controller",
         "sysfs_id": "/devices/pci0000:00/0000:00:08.1/0000:04:00.4/usb3/3-0:1.0",
         "sysfs_bus_id": "3-0:1.0",
         "resources": [
@@ -1918,10 +2033,10 @@
         "driver_modules": [
           "usbcore"
         ],
-        "module_alias": "usb:v1D6Bp0002d0618dc09dsc00dp01ic09isc00ip00in00"
+        "module_alias": "usb:v1D6Bp0002d0703dc09dsc00dp01ic09isc00ip00in00"
       },
       {
-        "index": 53,
+        "index": 55,
         "attached_to": 35,
         "class_list": [
           "usb",
@@ -1943,7 +2058,7 @@
         },
         "vendor": {
           "hex": "1d6b",
-          "name": "Linux 6.18.50 xhci-hcd",
+          "name": "Linux 7.3.4 xhci-hcd",
           "value": 7531
         },
         "device": {
@@ -1953,11 +2068,11 @@
         },
         "revision": {
           "hex": "0000",
-          "name": "6.18",
+          "name": "7.03",
           "value": 0
         },
         "serial": "0000:04:00.4",
-        "model": "Linux 6.18.50 xhci-hcd xHCI Host Controller",
+        "model": "Linux 7.3.4 xhci-hcd xHCI Host Controller",
         "sysfs_id": "/devices/pci0000:00/0000:00:08.1/0000:04:00.4/usb4/4-0:1.0",
         "sysfs_bus_id": "4-0:1.0",
         "detail": {
@@ -1995,10 +2110,10 @@
         "driver_modules": [
           "usbcore"
         ],
-        "module_alias": "usb:v1D6Bp0003d0618dc09dsc00dp03ic09isc00ip00in00"
+        "module_alias": "usb:v1D6Bp0003d0703dc09dsc00dp03ic09isc00ip00in00"
       },
       {
-        "index": 54,
+        "index": 56,
         "attached_to": 23,
         "class_list": [
           "usb",
@@ -2020,7 +2135,7 @@
         },
         "vendor": {
           "hex": "1d6b",
-          "name": "Linux 6.18.50 xhci-hcd",
+          "name": "Linux 7.3.4 xhci-hcd",
           "value": 7531
         },
         "device": {
@@ -2030,11 +2145,11 @@
         },
         "revision": {
           "hex": "0000",
-          "name": "6.18",
+          "name": "7.03",
           "value": 0
         },
         "serial": "0000:04:00.3",
-        "model": "Linux 6.18.50 xhci-hcd xHCI Host Controller",
+        "model": "Linux 7.3.4 xhci-hcd xHCI Host Controller",
         "sysfs_id": "/devices/pci0000:00/0000:00:08.1/0000:04:00.3/usb1/1-0:1.0",
         "sysfs_bus_id": "1-0:1.0",
         "resources": [
@@ -2082,10 +2197,10 @@
         "driver_modules": [
           "usbcore"
         ],
-        "module_alias": "usb:v1D6Bp0002d0618dc09dsc00dp01ic09isc00ip00in00"
+        "module_alias": "usb:v1D6Bp0002d0703dc09dsc00dp01ic09isc00ip00in00"
       },
       {
-        "index": 57,
+        "index": 60,
         "attached_to": 23,
         "class_list": [
           "usb",
@@ -2107,7 +2222,7 @@
         },
         "vendor": {
           "hex": "1d6b",
-          "name": "Linux 6.18.50 xhci-hcd",
+          "name": "Linux 7.3.4 xhci-hcd",
           "value": 7531
         },
         "device": {
@@ -2117,11 +2232,11 @@
         },
         "revision": {
           "hex": "0000",
-          "name": "6.18",
+          "name": "7.03",
           "value": 0
         },
         "serial": "0000:04:00.3",
-        "model": "Linux 6.18.50 xhci-hcd xHCI Host Controller",
+        "model": "Linux 7.3.4 xhci-hcd xHCI Host Controller",
         "sysfs_id": "/devices/pci0000:00/0000:00:08.1/0000:04:00.3/usb2/2-0:1.0",
         "sysfs_bus_id": "2-0:1.0",
         "detail": {
@@ -2159,7 +2274,7 @@
         "driver_modules": [
           "usbcore"
         ],
-        "module_alias": "usb:v1D6Bp0003d0618dc09dsc00dp03ic09isc00ip00in00"
+        "module_alias": "usb:v1D6Bp0003d0703dc09dsc00dp03ic09isc00ip00in00"
       }
     ],
     "memory": [
@@ -2296,7 +2411,7 @@
     ],
     "mouse": [
       {
-        "index": 60,
+        "index": 64,
         "attached_to": 0,
         "bus_type": {
           "hex": "0081",
@@ -2321,9 +2436,9 @@
           "hex": "327e",
           "value": 12926
         },
-        "sysfs_id": "/devices/platform/AMDI0010:01/i2c-1/i2c-ELAN06FA:00/0018:04F3:327E.0002/input/input10",
+        "sysfs_id": "/devices/platform/AMDI0010:01/i2c-1/i2c-ELAN06FA:00/0018:04F3:327E.0002/input/input12",
         "unix_device_names": [
-          "/dev/input/event5",
+          "/dev/input/event8",
           "/dev/input/ + handler"
         ]
       }
@@ -2492,7 +2607,7 @@
     ],
     "network_interface": [
       {
-        "index": 58,
+        "index": 61,
         "attached_to": 0,
         "class_list": [
           "network_interface"
@@ -2514,7 +2629,7 @@
         ]
       },
       {
-        "index": 59,
+        "index": 62,
         "attached_to": 21,
         "class_list": [
           "network_interface"
@@ -2733,7 +2848,7 @@
         "sysfs_bus_id": "0000:00:00.2",
         "detail": {
           "function": 2,
-          "command": 0,
+          "command": 4,
           "header_type": 0,
           "secondary_bus": 0,
           "prog_if": 0
@@ -3078,8 +3193,8 @@
     },
     "usb": [
       {
-        "index": 47,
-        "attached_to": 49,
+        "index": 48,
+        "attached_to": 50,
         "class_list": [
           "usb",
           "unknown"
@@ -3161,8 +3276,8 @@
         "module_alias": "usb:v10A5p9800d2318dc00dsc00dp00icFFiscFFipFFin00"
       },
       {
-        "index": 51,
-        "attached_to": 54,
+        "index": 52,
+        "attached_to": 56,
         "class_list": [
           "usb",
           "unknown"
@@ -3243,6 +3358,97 @@
         },
         "hotplug": "usb",
         "module_alias": "usb:v5986p215Fd5808dcEFdsc02dp01icFEisc01ip01in02"
+      },
+      {
+        "index": 54,
+        "attached_to": 50,
+        "class_list": [
+          "usb",
+          "unknown"
+        ],
+        "bus_type": {
+          "hex": "0086",
+          "name": "USB",
+          "value": 134
+        },
+        "slot": {
+          "bus": 0,
+          "number": 0
+        },
+        "base_class": {
+          "hex": "0000",
+          "name": "Unclassified device",
+          "value": 0
+        },
+        "sub_class": {
+          "hex": "0000",
+          "name": "Unclassified device",
+          "value": 0
+        },
+        "vendor": {
+          "hex": "349e",
+          "name": "TOKEN2",
+          "value": 13470
+        },
+        "device": {
+          "hex": "0024",
+          "name": "FIDO2 Security Key(0024)",
+          "value": 36
+        },
+        "revision": {
+          "hex": "0000",
+          "name": "1.00",
+          "value": 0
+        },
+        "model": "TOKEN2 FIDO2 Security Key(0024)",
+        "sysfs_id": "/devices/pci0000:00/0000:00:08.1/0000:04:00.4/usb3/3-1/3-1:1.0",
+        "sysfs_bus_id": "3-1:1.0",
+        "resources": [
+          {
+            "type": "baud",
+            "speed": 12000000,
+            "bits": 0,
+            "stop_bits": 0,
+            "parity": 0,
+            "handshake": 0
+          }
+        ],
+        "detail": {
+          "device_class": {
+            "hex": "0000",
+            "name": "per_interface",
+            "value": 0
+          },
+          "device_subclass": {
+            "hex": "0000",
+            "name": "per_interface",
+            "value": 0
+          },
+          "device_protocol": 0,
+          "interface_class": {
+            "hex": "0003",
+            "name": "hid",
+            "value": 3
+          },
+          "interface_subclass": {
+            "hex": "0000",
+            "name": "per_interface",
+            "value": 0
+          },
+          "interface_protocol": 0,
+          "interface_number": 0,
+          "interface_alternate_setting": 0
+        },
+        "hotplug": "usb",
+        "driver": "usbhid",
+        "driver_module": "usbhid",
+        "drivers": [
+          "usbhid"
+        ],
+        "driver_modules": [
+          "usbhid"
+        ],
+        "module_alias": "usb:v349Ep0024d0100dc00dsc00dp00ic03isc00ip00in00"
       }
     ],
     "usb_controller": [

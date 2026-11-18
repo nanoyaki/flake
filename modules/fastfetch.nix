@@ -1,15 +1,28 @@
-{ config, ... }:
+{ lib, config, ... }:
+
+let
+  inherit (lib) mkEnableOption mkIf;
+in
 
 {
-  configurations.home."hana@himawari" = {
-    imports = [ config.modules.home.fastfetch ];
+  configurations.nixos.himawari = {
+    imports = [ config.modules.nixos.fastfetch ];
   };
 
-  configurations.home."hana@shirayuri" = {
-    imports = [ config.modules.home.fastfetch ];
+  configurations.nixos.shirayuri = {
+    imports = [ config.modules.nixos.fastfetch ];
   };
 
-  modules.home.fastfetch = {
-    programs.fastfetch.enable = true;
-  };
+  modules.nixos.fastfetch =
+    { pkgs, config, ... }:
+
+    {
+      options.programs.fastfetch.enable = mkEnableOption "fastfetch" // {
+        default = true;
+      };
+
+      config = mkIf config.programs.fastfetch.enable {
+        environment.systemPackages = [ pkgs.fastfetch ];
+      };
+    };
 }

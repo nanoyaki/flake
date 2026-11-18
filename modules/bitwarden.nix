@@ -1,25 +1,20 @@
-{ config, ... }:
+{ lib, config, ... }:
+
+let
+  inherit (lib) mkEnableOption mkIf;
+in
 
 {
-  configurations.home."hana@himawari" = {
-    imports = [ config.modules.home.bitwarden ];
+  configurations.nixos.himawari = {
+    imports = [ config.modules.nixos.bitwarden ];
   };
 
-  configurations.home."hana@shirayuri" = {
-    imports = [ config.modules.home.bitwarden ];
+  configurations.nixos.shirayuri = {
+    imports = [ config.modules.nixos.bitwarden ];
   };
 
-  modules.home.bitwarden =
-    {
-      lib,
-      pkgs,
-      config,
-      ...
-    }:
-
-    let
-      inherit (lib) mkEnableOption mkIf;
-    in
+  modules.nixos.bitwarden =
+    { pkgs, config, ... }:
 
     {
       options.programs.bitwarden.enable = mkEnableOption "bitwarden" // {
@@ -27,7 +22,7 @@
       };
 
       config = mkIf config.programs.bitwarden.enable {
-        home.packages = [ pkgs.bitwarden-desktop ];
+        environment.systemPackages = [ pkgs.bitwarden-desktop ];
       };
     };
 }

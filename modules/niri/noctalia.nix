@@ -79,7 +79,6 @@ in
       imports = [ wlib.wrapperModules.noctalia ];
 
       settings = {
-
         wallpaper = {
           directory = wallpapers.outPath;
           automation.enabled = true;
@@ -343,6 +342,8 @@ in
           config = mkMerge [
             (optionalAttrs (options ? sops) {
               sops.secrets.mail.sopsFile = ./secrets.yaml;
+              sops.secrets.mail.group = "users";
+              sops.secrets.mail.mode = "440";
             })
             (mkIf config.services.displayManager.noctalia-greeter.enable {
               services.displayManager.noctalia-greeter.settings.auth.allow_empty_password = true;

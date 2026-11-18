@@ -151,6 +151,14 @@ in
               { inherit (config.programs.niri) settings; }
               (mkIf config.programs.noctalia.enable {
                 settings = {
+                  # don't fail if it doesn't exist
+                  include = _: {
+                    props = [
+                      { optional = true; }
+                      "~/.config/niri/noctalia.kdl"
+                    ];
+                  };
+
                   window-rules = [
                     {
                       geometry-corner-radius = 20;
@@ -235,12 +243,15 @@ in
               })
               (mkIf (config.programs.noctalia.enable && config.services.oo7.enable) (
                 let
-                  lock = getExe (pkgs.writeShellScriptBin "lock" "oo7-cli lock && noctalia msg session lock");
-                in
-                {
-                  settings.binds."Mod+L".spawn = lock;
+                  lock =
+                    action:
 
-                  settings.switch-events.lid-close.spawn = lock;
+                    getExe (pkgs.writeShellScriptBin "lock" "oo7-cli lock && noctalia msg session ${action}");
+                in
+
+                {
+                  settings.binds."Mod+L".spawn = lock "lock";
+                  settings.switch-events.lid-close.spawn = lock "lock-and-suspend";
                 }
               ))
               (mkIf ((!config.programs.noctalia.enable) && config.services.oo7.enable) {
@@ -262,7 +273,7 @@ in
 
                 settings.switch-events.lid-close.spawn = msg [
                   "session"
-                  "lock"
+                  "lock-and-suspend"
                 ];
               })
               (mkIf (!config.programs.noctalia.enable) {

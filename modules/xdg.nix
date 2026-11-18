@@ -1,4 +1,14 @@
-{ config, ... }@flake:
+{ lib, config, ... }@flake:
+
+let
+  inherit (lib)
+    mkIf
+    optionalAttrs
+    mkForce
+    mkDefault
+    mkEnableOption
+    ;
+in
 
 {
   configurations.nixos.himawari = {
@@ -9,27 +19,20 @@
     imports = [ config.modules.nixos.xdg ];
   };
 
-  modules.nixos.xdg =
-    { lib, ... }:
-
-    let
-      inherit (lib) mkEnableOption;
-    in
-
-    {
-      options.xdg.enable = mkEnableOption "xdg" // {
-        default = true;
-      };
-
-      config.xdg = {
-        autostart.enable = true;
-        mime.enable = true;
-        terminal-exec.enable = true;
-        icons.enable = true;
-        menus.enable = true;
-        sounds.enable = true;
-      };
+  modules.nixos.xdg = {
+    options.xdg.enable = mkEnableOption "xdg" // {
+      default = true;
     };
+
+    config.xdg = {
+      autostart.enable = true;
+      mime.enable = true;
+      terminal-exec.enable = true;
+      icons.enable = true;
+      menus.enable = true;
+      sounds.enable = true;
+    };
+  };
 
   configurations.home."hana@himawari" = {
     imports = [ config.modules.home.xdg ];
@@ -78,55 +81,11 @@
     };
   };
 
-  modules.home.niri =
-    {
-      lib,
-      pkgs,
-      config,
-      ...
-    }:
-
-    let
-      inherit (lib) mkIf mkDefault;
-    in
-
-    {
-      config = mkIf config.xdg.enable {
-        xdg.portal = {
-          enable = mkDefault true;
-          xdgOpenUsePortal = mkDefault true;
-          config.niri = {
-            default = [
-              "gnome"
-              "gtk"
-            ];
-            "org.freedesktop.impl.portal.Access" = "gtk";
-            "org.freedesktop.impl.portal.Notification" = "gtk";
-          };
-          extraPortals = with pkgs; [
-            xdg-desktop-portal-gtk
-            xdg-desktop-portal-gnome
-          ];
-          configPackages = lib.mkForce [ ];
-        };
-      };
-    };
-
   modules.nixos.niri =
-    {
-      lib,
-      pkgs,
-      options,
-      config,
-      ...
-    }:
-
-    let
-      inherit (lib) mkIf mkDefault mkForce;
-    in
+    { pkgs, config, ... }:
 
     {
-      config = mkIf ((options.xdg ? enable) && config.xdg.enable) {
+      config = mkIf (config.xdg.enable or false) {
         xdg.portal = {
           enable = mkDefault true;
           xdgOpenUsePortal = mkDefault true;
@@ -149,51 +108,31 @@
       };
     };
 
+  modules.nixos.luciole =
+    { config, ... }:
+
+    {
+      config = mkIf (config.xdg.enable or false) {
+        xdg.portal.config = {
+          common."org.freedesktop.impl.portal.FileChooser" = "luciole";
+        }
+        // optionalAttrs config.programs.niri.enable {
+          niri."org.freedesktop.impl.portal.FileChooser" = "luciole";
+        };
+      };
+    };
+
   modules.nixos.oo7 =
-    {
-      lib,
-      pkgs,
-      options,
-      config,
-      ...
-    }:
-
-    let
-      inherit (lib) mkIf optionalAttrs mkForce;
-    in
+    { pkgs, config, ... }:
 
     {
-      config = mkIf ((options.xdg ? enable) && config.xdg.enable) {
+      config = mkIf (config.xdg.enable or false) {
         xdg.portal.extraPortals = [ pkgs.oo7-portal ];
         xdg.portal.config = {
           common."org.freedesktop.impl.portal.Secret" = mkForce "oo7";
         }
         // optionalAttrs config.programs.niri.enable {
           niri."org.freedesktop.impl.portal.Secret" = mkForce "oo7";
-        };
-      };
-    };
-
-  modules.home.oo7 =
-    {
-      lib,
-      pkgs,
-      config,
-      ...
-    }:
-
-    let
-      inherit (lib) mkIf optionalAttrs;
-    in
-
-    {
-      config = mkIf config.xdg.enable {
-        xdg.portal.extraPortals = [ pkgs.oo7-portal ];
-        xdg.portal.config = {
-          common."org.freedesktop.impl.portal.Secret" = "oo7";
-        }
-        // optionalAttrs config.programs.niri.enable {
-          niri."org.freedesktop.impl.portal.Secret" = "oo7";
         };
       };
     };

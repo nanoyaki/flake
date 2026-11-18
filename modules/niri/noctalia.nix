@@ -130,7 +130,7 @@ in
               accordion = true;
               accordion_direction = "start";
               enabled = true;
-              fill = "surface_variant";
+              fill = "surface_container";
               id = "power-group";
               members = [
                 "battery"
@@ -143,7 +143,7 @@ in
               accordion = true;
               accordion_direction = "end";
               enabled = true;
-              fill = "surface_variant";
+              fill = "surface_container";
               id = "center-group";
               members = [
                 "clock"
@@ -216,7 +216,7 @@ in
 
             type = "login_box";
             settings = {
-              background_color = "surface_variant";
+              background_color = "surface_container";
               background_opacity = 0.0;
               background_radius = 0.0;
               center_password_text = true;

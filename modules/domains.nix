@@ -20,7 +20,7 @@
 
           dnsProvider = "porkbun";
           dnsResolver = "173.245.58.37:53";
-          dnsPropagationCheck = true;
+          dnsAuthoritativePropagationCheck = true;
         };
       };
     };

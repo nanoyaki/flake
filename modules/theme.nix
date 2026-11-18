@@ -28,7 +28,10 @@
       config = {
         programs.dconf.enable = true;
         programs.dconf.profiles.user.databases = [
-          { settings."org/gnome/desktop/interface".color-scheme = "prefer-dark"; }
+          {
+            settings."org/gnome/desktop/interface".color-scheme = "prefer-dark";
+            settings."org/gnome/desktop/interface".gtk-theme = "Adwaita-dark";
+          }
         ];
 
         environment.systemPackages = [

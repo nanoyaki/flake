@@ -24,6 +24,8 @@
 
       config = lib.mkIf config.programs.alacritty.enable {
         environment.systemPackages = [ pkgs.alacritty ];
+
+        environment.sessionVariables.TERMINAL = pkgs.alacritty.meta.mainProgram;
       };
     };
 

@@ -10,7 +10,12 @@
   };
 
   modules.nixos.theme =
-    { lib, config, ... }:
+    {
+      lib,
+      pkgs,
+      config,
+      ...
+    }:
 
     let
       inherit (lib) mkOption types;
@@ -36,6 +41,7 @@
 
         environment.systemPackages = [
           (withSystem config.nixpkgs.hostPlatform.system ({ config, ... }: config.packages.cursor))
+          pkgs.gnome-themes-extra
         ];
       };
     };

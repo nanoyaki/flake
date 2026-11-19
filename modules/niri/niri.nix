@@ -393,14 +393,14 @@ in
           });
         };
 
-      settings = {
-        workspaces = {
-          browser = { };
-          term = { };
-          chat = { };
-          mail = { };
-        };
+      extraSettings = [
+        { workspace = _: { props = [ "browser" ]; }; }
+        { workspace = _: { props = [ "term" ]; }; }
+        { workspace = _: { props = [ "chat" ]; }; }
+        { workspace = _: { props = [ "mail" ]; }; }
+      ];
 
+      settings = {
         blur = {
           passes = 2;
           offset = 3.0;

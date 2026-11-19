@@ -17,14 +17,21 @@
         enableDefaultPackages = false;
         packages = with pkgs; [
           dejavu_fonts
+          noto-fonts-cjk-sans
           twitter-color-emoji
           nerd-fonts.caskaydia-cove
         ];
 
         fontconfig.enable = true;
         fontconfig.defaultFonts = {
-          sansSerif = [ "DejaVu Sans" ];
-          serif = [ "DejaVu Sans" ];
+          sansSerif = [
+            "DejaVu Sans"
+            "Noto Sans CJK JP"
+          ];
+          serif = [
+            "DejaVu Sans"
+            "Noto Sans CJK JP"
+          ];
           monospace = [ "CaskaydiaCove Nerd Font" ];
           emoji = [ "Twitter Color Emoji" ];
         };

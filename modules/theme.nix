@@ -43,6 +43,9 @@
           (withSystem config.nixpkgs.hostPlatform.system ({ config, ... }: config.packages.cursor))
           pkgs.gnome-themes-extra
         ];
+
+        xdg.icons.fallbackCursorThemes = [ "Wii-Pointer-P1" ];
+        environment.variables.XCURSOR_SIZE = "36";
       };
     };
 
@@ -61,8 +64,8 @@
       };
 
       packages.cursor = pkgs.fetchzip {
-        url = "https://web.archive.org/web/20260806074648/https://files.primm.gay/extras/cursors/Wii/Linux%20Cursors%20Scalable.7z";
-        hash = "sha256-Q1Aq2gAK/nsW4lpAI9smm9y6u9TnoVLn6q1CqmL6chM=";
+        url = "https://files.primm.gay/extras/cursors/Wii/Linux%20Cursors%20Scalabler.7z";
+        hash = "sha256-2EX8RKIeTllBNBCIR6iFD7NBCt91bBdvAel5441ewYA=";
         stripRoot = false;
         nativeBuildInputs = [ pkgs.p7zip ];
 

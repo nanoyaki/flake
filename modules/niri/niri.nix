@@ -9,6 +9,7 @@ let
     mkOption
     types
     getExe
+    mkDefault
     ;
 
   mkWindowRules =
@@ -62,6 +63,33 @@ in
 
   configurations.nixos.shirayuri = {
     imports = [ config.modules.nixos.niri ];
+
+    programs.niri.extraSettings = [
+      {
+        workspace = _: {
+          props = [ "term" ];
+          content.open-on-output = [ "DP-1" ];
+        };
+      }
+      {
+        workspace = _: {
+          props = [ "browser" ];
+          content.open-on-output = [ "HDMI-A-1" ];
+        };
+      }
+      {
+        workspace = _: {
+          props = [ "chat" ];
+          content.open-on-output = [ "HDMI-A-1" ];
+        };
+      }
+      {
+        workspace = _: {
+          props = [ "mail" ];
+          content.open-on-output = [ "HDMI-A-1" ];
+        };
+      }
+    ];
 
     programs.niri.settings = {
       outputs."DP-1" = {
@@ -141,6 +169,11 @@ in
         in
 
         {
+          options.programs.niri.extraSettings = mkOption {
+            type = types.listOf (types.attrsOf wlib.types.attrsRecursive);
+            default = [ ];
+          };
+
           options.programs.niri.settings = mkOption {
             type = types.submodule { freeformType = wlib.types.attrsRecursive; };
             default = { };
@@ -148,7 +181,7 @@ in
 
           config = wrapper.config.install.mkWrapperExtension "niri-integrations" (_: {
             config = mkMerge [
-              { inherit (config.programs.niri) settings; }
+              { inherit (config.programs.niri) settings extraSettings; }
               (mkIf config.programs.noctalia.enable {
                 settings = {
                   # don't fail if it doesn't exist
@@ -393,7 +426,7 @@ in
           });
         };
 
-      extraSettings = [
+      extraSettings = mkDefault [
         { workspace = _: { props = [ "browser" ]; }; }
         { workspace = _: { props = [ "term" ]; }; }
         { workspace = _: { props = [ "chat" ]; }; }

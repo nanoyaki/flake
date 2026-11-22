@@ -1,4 +1,8 @@
-{ config, ... }:
+{ lib, config, ... }:
+
+let
+  inherit (lib) mkDefault;
+in
 
 {
   configurations.nixos.himawari = {
@@ -18,8 +22,15 @@
     '';
   };
 
-  modules.nixos.limine = {
-    boot.loader.efi.canTouchEfiVariables = true;
-    boot.loader.limine.enable = true;
-  };
+  modules.nixos.limine =
+    { config, ... }:
+
+    {
+      boot.loader.efi.canTouchEfiVariables = true;
+      boot.loader.limine = {
+        enable = true;
+        enableEditor = mkDefault false;
+        panicOnChecksumMismatch = mkDefault config.boot.loader.limine.secureBoot.enable;
+      };
+    };
 }

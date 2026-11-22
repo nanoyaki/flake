@@ -15,5 +15,6 @@
 
   modules.nixos.users = {
     users.mutableUsers = false;
+    services.userborn.enable = true;
   };
 }

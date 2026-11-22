@@ -37,10 +37,7 @@
   };
 
   configurations.nixos.himawari = {
-    imports = [
-      config.modules.nixos.disks
-      inputs.disko.nixosModules.disko
-    ];
+    imports = [ config.modules.nixos.disks ];
 
     disko.devices.disk.main = {
       type = "disk";
@@ -81,35 +78,75 @@
   configurations.nixos.shirayuri = {
     imports = [ config.modules.nixos.disks ];
 
-    warnings = [
-      "migrate to disko with LUKS encryption."
-    ];
+    disko.devices.disk.main = {
+      type = "disk";
+      device = "/dev/disk/by-id/nvme-KIOXIA-EXCERIA_G2_SSD_14GA20FSK78S";
 
-    fileSystems."/boot" = {
-      device = "/dev/disk/by-uuid/27D0-0225";
-      fsType = "vfat";
-      options = [ "umask=0077" ];
+      content = {
+        type = "gpt";
+
+        partitions.ESP = {
+          size = "500M";
+          type = "EF00";
+
+          content = {
+            type = "filesystem";
+            format = "vfat";
+            mountpoint = "/boot";
+            mountOptions = [ "umask=0077" ];
+          };
+        };
+
+        partitions.luks = {
+          size = "100%";
+          content = {
+            type = "luks";
+            name = "crypted0";
+
+            settings.allowDiscards = true;
+            enrollFido2 = true;
+            enrollRecovery = false;
+
+            content = {
+              type = "filesystem";
+              format = "ext4";
+              mountpoint = "/";
+            };
+          };
+        };
+      };
     };
 
-    fileSystems."/" = {
-      device = "/dev/disk/by-uuid/6c7d866a-7754-4eb7-8ea5-cea6f715d8ef";
-      fsType = "btrfs";
-      options = [ "compress=zstd" ];
-    };
+    disko.devices.disk.data = {
+      type = "disk";
+      device = "/dev/disk/by-id/nvme-KIOXIA-EXCERIA_G2_SSD_X4VB3164KQBP";
 
-    fileSystems."/mnt/os-shared" = {
-      device = "/dev/disk/by-uuid/71f7fad7-7dcb-4aef-ab9a-5e9499215156";
-      fsType = "btrfs";
-      options = [
-        "compress=zstd"
-        "nofail"
-      ];
+      content = {
+        type = "gpt";
+
+        partitions.luks.size = "100%";
+        partitions.luks.content = {
+          type = "luks";
+          name = "crypted1";
+
+          settings.allowDiscards = true;
+          enrollFido2 = true;
+          enrollRecovery = false;
+
+          content = {
+            type = "filesystem";
+            format = "ext4";
+            mountpoint = "/mnt/data";
+            mountOptions = [ "nofail" ];
+          };
+        };
+      };
     };
   };
 
   modules.nixos.disks = {
-    services.gvfs.enable = true;
-    services.udisks2.enable = true;
+    imports = [ inputs.disko.nixosModules.disko ];
+
     services.fstrim.enable = true;
   };
 }

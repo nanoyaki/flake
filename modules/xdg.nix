@@ -49,22 +49,22 @@ in
       imports = [ flake.config.modules.home.xdg ];
 
       home.file = {
-        Downloads.source = mkOutOfStoreSymlink "/mnt/os-shared/Downloads";
-        Documents.source = mkOutOfStoreSymlink "/mnt/os-shared/Documents";
-        Videos.source = mkOutOfStoreSymlink "/mnt/os-shared/Videos";
-        Pictures.source = mkOutOfStoreSymlink "/mnt/os-shared/Pictures";
-        Music.source = mkOutOfStoreSymlink "/mnt/os-shared/Music";
+        Downloads.source = mkOutOfStoreSymlink "/mnt/data/Downloads";
+        Documents.source = mkOutOfStoreSymlink "/mnt/data/Documents";
+        Videos.source = mkOutOfStoreSymlink "/mnt/data/Videos";
+        Pictures.source = mkOutOfStoreSymlink "/mnt/data/Pictures";
+        Music.source = mkOutOfStoreSymlink "/mnt/data/Music";
       };
 
       xdg.userDirs = {
         setSessionVariables = false;
 
         desktop = "/home/hana/Desktop";
-        download = "/mnt/os-shared/Downloads";
-        documents = "/mnt/os-shared/Documents";
-        videos = "/mnt/os-shared/Videos";
-        pictures = "/mnt/os-shared/Pictures";
-        music = "/mnt/os-shared/Music";
+        download = "/mnt/data/Downloads";
+        documents = "/mnt/data/Documents";
+        videos = "/mnt/data/Videos";
+        pictures = "/mnt/data/Pictures";
+        music = "/mnt/data/Music";
         publicShare = null;
         templates = null;
       };

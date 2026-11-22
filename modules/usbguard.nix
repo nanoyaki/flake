@@ -35,10 +35,12 @@
       dbus.enable = true;
       implicitPolicyTarget = "block";
       rules = ''
+        allow id 1050:0407 serial "" name "YubiKey OTP+FIDO+CCID" with-interface { 03:01:01 03:00:00 0b:00:00 } with-connect-type "hotplug"
         allow id 349e:0024 serial "" name "FIDO2 Security Key(0024)" with-interface { 03:00:00 0b:00:00 } with-connect-type "hotplug"
         allow id 1235:8211 serial "Y78PR8A1C2ADDA" name "Scarlett Solo USB" with-interface { 01:01:20 01:02:20 01:02:20 01:02:20 01:02:20 ff:01:20 } with-connect-type "hotplug"
         allow id 2516:008d serial "" name "SK650" with-interface { 03:01:01 03:00:00 03:00:00 } with-connect-type "hotplug"
         allow id 1038:12ad serial "" name "SteelSeries Arctis 7" with-interface { 01:01:00 01:02:00 01:02:00 01:02:00 01:02:00 01:01:00 01:02:00 01:02:00 01:02:00 03:00:00 } with-connect-type "hotplug"
+        allow id 0bda:9210 serial "012345678921" name "RTL9210CN" with-interface { 08:06:50 08:06:62 } with-connect-type "hotplug"
       ''
       # Logitech mouse
       + ''

@@ -84,24 +84,6 @@
           ({ config, ... }: config.legacyPackages.profile-pictures.hana);
     };
 
-  modules.home.nix =
-    { lib, config, ... }:
-
-    let
-      inherit (lib) mkIf;
-    in
-
-    {
-      config = mkIf (config.home.username == "hana") {
-        programs.git = {
-          # https://gpg.fail/
-          signing.format = "ssh";
-          settings.user.email = "contact@nanoyaki.space";
-          settings.user.name = "nanoyaki";
-        };
-      };
-    };
-
   perSystem =
     { pkgs, ... }:
 

@@ -134,28 +134,8 @@ in
             dates = "weekly";
             extraArgs = "--keep 7 --keep-since 14d";
           };
-
-          programs.git.enable = true;
-          programs.git.lfs.enable = true;
         };
       };
-
-    configurations.home."hana@kanokoyuri" = {
-      imports = [ config.modules.home.nix ];
-    };
-
-    configurations.home."hana@himawari" = {
-      imports = [ config.modules.home.nix ];
-    };
-
-    configurations.home."hana@shirayuri" = {
-      imports = [ config.modules.home.nix ];
-    };
-
-    modules.home.nix = {
-      programs.git.enable = true;
-      programs.git.lfs.enable = true;
-    };
 
     perSystem =
       { system, ... }:

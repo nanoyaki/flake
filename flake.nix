@@ -4,7 +4,7 @@
   outputs = inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; } (inputs.import-tree ./modules);
 
   nixConfig = {
-    allow-import-from-derivation = true;
+    allow-import-from-derivation = false;
   };
 
   inputs = {

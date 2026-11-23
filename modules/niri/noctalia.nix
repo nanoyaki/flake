@@ -14,7 +14,10 @@ let
     types
     mkOption
     attrsToList
+    mkForce
     sort
+    mkOverride
+    getExe'
     ;
 in
 
@@ -349,6 +352,13 @@ in
           };
         };
 
+        constructFiles.settings = mkForce {
+          builder = "${getExe' pkgs.remarshal "json2toml"} \"$1\" \"$2\"";
+          content = builtins.toJSON config.settings;
+          output = mkOverride 0 config.configDrvOutput;
+          relPath = mkOverride 0 "noctalia/settings.toml";
+        };
+
         install.modules.nixos =
           { options, config, ... }:
 
@@ -372,7 +382,7 @@ in
               (wrapper.config.install.mkWrapperExtension "noctalia-integrations" (_: {
                 config = mkMerge [
                   {
-                    monitors = map (device: if device.serial != "0" then device.serial else "0x${device.device.hex}") (
+                    monitors = map (monitor: monitor.device.name) (
                       config.hardware.facter.report.hardware.monitor or [ ]
                     );
                   }

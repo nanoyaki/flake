@@ -1,18 +1,10 @@
-{ inputs, ... }:
-
 {
   perSystem =
-    {
-      pkgs,
-      config,
-      system,
-      ...
-    }:
+    { pkgs, config, ... }:
 
     {
-      _module.args.pkgs = import inputs.nixpkgs {
-        inherit system;
-        overlays = [ (final: prev: { inherit (config.legacyPackages) fetchPixivIllust; }) ];
+      overlays.pixiv = final: prev: {
+        inherit (config.legacyPackages) fetchPixivIllust;
       };
 
       legacyPackages.fetchPixivIllust = pkgs.callPackage (

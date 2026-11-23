@@ -23,6 +23,9 @@
       url = "github:hercules-ci/flake-parts";
       inputs.nixpkgs-lib.follows = "nixpkgs";
     };
+    gram-extensions = {
+      url = "git+https://codeberg.org/niklaskorz/nix-gram-extensions.git";
+    };
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";

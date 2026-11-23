@@ -1,11 +1,27 @@
-{ lib, config, ... }:
+{
+  self,
+  inputs,
+  lib,
+  config,
+  ...
+}@flake:
 
 let
-  inherit (lib) mkIf getExe mkEnableOption;
+  inherit (lib)
+    mkIf
+    getExe
+    mkEnableOption
+    mkOption
+    types
+    mkMerge
+    ;
 in
 
 {
-  flake-file.inputs.gram-extensions.url = "https://codeberg.org/niklaskorz/nix-gram-extensions/archive/main.tar.gz";
+  flake-file.inputs.gram-extensions = {
+    url = "git+https://codeberg.org/niklaskorz/nix-gram-extensions.git";
+    inputs.nixpkgs.autoFollow = false;
+  };
 
   configurations.nixos.himawari = {
     imports = [ config.modules.nixos.gram ];
@@ -16,111 +32,188 @@ in
   };
 
   modules.nixos.gram =
-    { pkgs, config, ... }:
+    { config, ... }:
 
     {
+      imports = [ flake.config.modules.wrappers.gram.install ];
+
       options.programs.gram.enable = (mkEnableOption "the gram editor") // {
         default = true;
       };
 
       config = mkIf config.programs.gram.enable {
-        environment.systemPackages = with pkgs; [
-          gram
-          # This should be dev shell stuff
-          vscode-json-languageserver
-        ];
-
-        environment.sessionVariables.EDITOR = getExe pkgs.gram;
+        environment.systemPackages = [ config.wrappers.gram.wrapper ];
+        environment.sessionVariables.EDITOR = getExe config.wrappers.gram.wrapper;
       };
     };
 
-  modules.nixos.nix =
-    { pkgs, config, ... }:
+  modules.nixos.git =
+    { config, ... }:
 
     {
       config = mkIf (config.programs.gram.enable or false) {
-        environment.systemPackages = with pkgs; [
-          # This should be dev shell stuff
-          nixd
-          nixfmt
-        ];
-
-        environment.sessionVariables.GIT_EDITOR = "${getExe pkgs.gram} --wait";
+        environment.sessionVariables.GIT_EDITOR = "${getExe config.wrappers.gram.wrapper} --wait";
       };
     };
 
   modules.nixos.sops =
-    { pkgs, config, ... }:
+    { config, ... }:
 
     {
       config = mkIf (config.programs.gram.enable or false) {
-        environment.sessionVariables.SOPS_EDITOR = "${getExe pkgs.gram} --wait";
+        environment.sessionVariables.SOPS_EDITOR = "${getExe config.wrappers.gram.wrapper} --wait";
       };
     };
 
-  configurations.home."hana@himawari" = {
-    imports = [ config.modules.home.zed ];
-  };
+  modules.wrappers.gram =
+    {
+      wlib,
+      pkgs,
+      config,
+      ...
+    }@wrapper:
 
-  configurations.home."hana@shirayuri" = {
-    imports = [ config.modules.home.zed ];
-  };
+    {
+      imports = [ wlib.modules.default ];
 
-  modules.home.zed = { pkgs, ... }: {
-    programs.zed-editor = {
-      enable = true;
-      package = pkgs.gram;
-      extensions = [ "nix" ];
-      userSettings = {
-        base_keymap = "VSCode";
-        ui_font_size = 17;
-        buffer_font_size = 16;
-
-        disable_ai = true;
-        agent = {
-          button = false;
-          model_parameters = [ ];
+      options = {
+        mutable = mkOption {
+          type = types.bool;
+          default = true;
         };
 
-        tab_size = 2;
+        extensions = mkOption {
+          type = types.listOf types.package;
+          default = [ ];
+        };
 
-        format_on_save = "on";
-        languages.Nix.language_servers = [
-          "nixd"
-          "!nil"
-        ];
-        lsp.nixd.settings = {
-          nixpkgs.expr = "import (builtins.getFlake (builtins.toString ./.)).inputs.nixpkgs { }";
-          formatting.command = [ "nixfmt" ];
+        settings = mkOption {
+          type = types.submodule { freeformType = types.json; };
+          default = { };
+        };
+      };
 
-          options = {
-            flake-parts.expr = "(builtins.getFlake (builtins.toString ./.)).debug.options or { options = {}; }";
-            per-system.expr = "(builtins.getFlake (builtins.toString ./.)).currentSystem.options or { options = {}; }";
-            nixos.expr = "let flake = builtins.getFlake (builtins.toString ./.); in builtins.head (builtins.attrValues flake.nixosConfigurations)";
-            home-manager.expr = "let flake = builtins.getFlake (builtins.toString ./.); in builtins.head (builtins.attrValues flake.homeConfigurations)";
+      config = {
+        settings = {
+          base_keymap = "VSCode";
+          ui_font_size = 17;
+          buffer_font_size = 16;
+          tab_size = 2;
+          soft_wrap = "editor_width";
+
+          format_on_save = "on";
+          languages.Nix.language_servers = [
+            "nixd"
+            "!nil"
+          ];
+          lsp.nixd.settings = {
+            nixpkgs.expr = "import (builtins.getFlake (builtins.toString ./.)).inputs.nixpkgs { }";
+            formatting.command = [ "nixfmt" ];
+
+            options = {
+              flake-parts.expr = "(builtins.getFlake (builtins.toString ./.)).debug.options or { options = {}; }";
+              per-system.expr = "(builtins.getFlake (builtins.toString ./.)).currentSystem.options or { options = {}; }";
+              nixos.expr = "let flake = builtins.getFlake (builtins.toString ./.); in builtins.head (builtins.attrValues flake.nixosConfigurations)";
+              home-manager.expr = "let flake = builtins.getFlake (builtins.toString ./.); in builtins.head (builtins.attrValues flake.homeConfigurations)";
+            };
+            diagnostic.suppress = [ "sema-extra-with" ];
           };
-          diagnostic.suppress = [ "sema-extra-with" ];
+
+          profiles.performance.lsp.nixd.settings.options = {
+            nixos.expr = "let flake = builtins.getFlake (builtins.toString ./.); inherit (flake.inputs.nixpkgs) lib; in builtins.foldl' (acc: cfg: lib.recursiveUpdate acc cfg.options) { } (builtins.attrValues flake.nixosConfigurations)";
+            home-manager.expr = "let flake = builtins.getFlake (builtins.toString ./.); inherit (flake.inputs.nixpkgs) lib; in builtins.foldl' (acc: cfg: lib.recursiveUpdate acc cfg.options) { } (builtins.attrValues flake.homeConfigurations)";
+          };
+
+          icon_theme = {
+            mode = "system";
+            light = "Catppuccin Mocha";
+            dark = "Catppuccin Mocha";
+          };
         };
 
-        profiles.performance.settings.lsp.nixd.settings.options = {
-          nixos.expr = "let flake = builtins.getFlake (builtins.toString ./.); inherit (flake.inputs.nixpkgs) lib; in builtins.foldl' (acc: cfg: lib.recursiveUpdate acc cfg.options) { } (builtins.attrValues flake.nixosConfigurations)";
-          home-manager.expr = "let flake = builtins.getFlake (builtins.toString ./.); inherit (flake.inputs.nixpkgs) lib; in builtins.foldl' (acc: cfg: lib.recursiveUpdate acc cfg.options) { } (builtins.attrValues flake.homeConfigurations)";
+        extensions =
+          (with self.legacyPackages.${pkgs.stdenv.hostPlatform.system}.gram-extensions; [ nix ])
+          ++ (with inputs.gram-extensions.packages.${pkgs.stdenv.hostPlatform.system}; [
+            catppuccin-icons
+          ]);
+
+        package = pkgs.gram;
+
+        env = mkMerge [
+          {
+            GRAM_SYSTEM_EXTENSIONS_DIR =
+              inputs.gram-extensions.packages.${pkgs.stdenv.hostPlatform.system}.linkGramExtensions
+                config.extensions;
+          }
+          (mkIf (!config.mutable) {
+            XDG_CONFIG_HOME = "${placeholder "out"}/config";
+          })
+        ];
+
+        constructFiles.generatedConfig = {
+          content = builtins.toJSON config.settings;
+          relPath = "config/gram/settings.jsonc";
         };
+
+        runShell = mkIf config.mutable [
+          "cp -f ${config.constructFiles.generatedConfig.path} \"\${XDG_CONFIG_HOME:-$HOME/.config}/gram/settings.jsonc\""
+        ];
+
+        runtimePkgs = with pkgs; [
+          vscode-json-languageserver
+          package-version-server
+          nixd
+          nixfmt
+        ];
+
+        install.modules.nixos =
+          { config, ... }:
+
+          {
+            config = wrapper.config.install.mkWrapperExtension "gram-integrations" (_: {
+              config = mkIf config.programs.noctalia.enable {
+                settings.theme.light = "Noctalia Light";
+                settings.theme.dark = "Noctalia Dark";
+              };
+            });
+          };
+
+        meta.maintainers = [ lib.maintainers.nanoyaki ];
       };
     };
-  };
 
-  modules.home.noctalia =
-    { lib, config, ... }:
-
-    let
-      inherit (lib) mkIf;
-    in
+  perSystem =
+    { inputs', pkgs, ... }:
 
     {
-      config = mkIf (config.programs.gram.enable or false) {
-        programs.zed-editor.userSettings.theme.light = "Noctalia Light Transparent";
-        programs.zed-editor.userSettings.theme.dark = "Noctalia Dark Transparent";
-      };
+      legacyPackages.gram-extensions.nix =
+        inputs'.gram-extensions.packages.buildGramRustExtension
+          (finalAttrs: {
+            id = "nix";
+            version = "0.1.5";
+
+            src = pkgs.fetchFromGitHub {
+              owner = "zed-extensions";
+              repo = "nix";
+              tag = "v${finalAttrs.version}";
+              hash = "sha256-hKb4l+BDt0OrL9PuG2uLczS92iwE3FiDt8We6pSbjds=";
+            };
+
+            cargoHash = "sha256-F2LJb4rWo9BYxetaMD55vslXv6UTuuG4V1Mp0I7q6MA=";
+
+            grammars.nix = pkgs.fetchFromGitHub {
+              owner = "nix-community";
+              repo = "tree-sitter-nix";
+              rev = "0645c95c47b272f23d15c1e83446973401bd1a53";
+              hash = "sha256-xbApZkIzNf4jrdhgqZlq5V8IaqlC7WOAGpyMCABk290=";
+            };
+
+            meta = {
+              description = "Nix Zed Extension";
+              homepage = "https://github.com/zed-extensions/nix";
+              license = lib.licenses.mit;
+              maintainers = with lib.maintainers; [ nanoyaki ];
+            };
+          });
     };
 }

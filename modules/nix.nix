@@ -1,9 +1,9 @@
 {
+  self,
   inputs,
   lib,
   config,
   moduleLocation,
-  self,
   ...
 }:
 

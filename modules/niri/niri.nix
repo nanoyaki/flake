@@ -49,7 +49,7 @@ let
             is-focused = false;
           }
         ];
-        opacity = 0.7;
+        opacity = 0.8;
       }
     ];
 
@@ -171,7 +171,7 @@ in
         {
           options.programs.niri.extraSettings = mkOption {
             type = types.listOf (types.attrsOf wlib.types.attrsRecursive);
-            default = [ ];
+            default = wrapper.config.extraSettings;
           };
 
           options.programs.niri.settings = mkOption {
@@ -385,9 +385,9 @@ in
                   open-on-workspace = "mail";
                 };
               })
-              (mkIf (config.programs.zed-editor.enable or false) {
+              (mkIf (config.programs.gram.enable or false) {
                 settings.window-rules = mkWindowRules {
-                  app-id = "dev.zed.Zed";
+                  app-id = "app.liten.Gram";
                   open-on-workspace = "term";
                   blur = true;
                 };

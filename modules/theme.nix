@@ -64,8 +64,8 @@
       };
 
       packages.cursor = pkgs.fetchzip {
-        url = "https://files.primm.gay/extras/cursors/Wii/Linux%20Cursors%20Scalabler.7z";
-        hash = "sha256-2EX8RKIeTllBNBCIR6iFD7NBCt91bBdvAel5441ewYA=";
+        url = "https://web.archive.org/web/20261023191544/https://files.primm.gay/extras/cursors/Wii/Linux%20Cursors%20Scalabler.7z";
+        hash = "sha256-+pwfJFCojJwvR44dShK2yz2NUPYEdhDzZtGGBDSdJAQ=";
         stripRoot = false;
         nativeBuildInputs = [ pkgs.p7zip ];
 

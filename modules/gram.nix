@@ -1,84 +1,61 @@
-{ config, ... }:
+{ lib, config, ... }:
+
+let
+  inherit (lib) mkIf getExe mkEnableOption;
+in
 
 {
+  flake-file.inputs.gram-extensions.url = "https://codeberg.org/niklaskorz/nix-gram-extensions/archive/main.tar.gz";
+
   configurations.nixos.himawari = {
-    imports = [ config.modules.nixos.zed ];
+    imports = [ config.modules.nixos.gram ];
   };
 
   configurations.nixos.shirayuri = {
-    imports = [ config.modules.nixos.zed ];
+    imports = [ config.modules.nixos.gram ];
   };
 
-  modules.nixos.zed =
-    {
-      lib,
-      pkgs,
-      config,
-      ...
-    }:
+  modules.nixos.gram =
+    { pkgs, config, ... }:
 
     {
-      options.programs.zed-editor.enable = (lib.mkEnableOption "the zed editor") // {
+      options.programs.gram.enable = (mkEnableOption "the gram editor") // {
         default = true;
       };
 
-      config = lib.mkIf config.programs.zed-editor.enable {
+      config = mkIf config.programs.gram.enable {
         environment.systemPackages = with pkgs; [
-          zed-editor
+          gram
           # This should be dev shell stuff
           vscode-json-languageserver
         ];
 
-        environment.sessionVariables.EDITOR = lib.getExe pkgs.zed-editor;
+        environment.sessionVariables.EDITOR = getExe pkgs.gram;
       };
     };
 
   modules.nixos.nix =
-    {
-      lib,
-      pkgs,
-      options,
-      config,
-      ...
-    }:
-
-    let
-      inherit (lib) optionalAttrs mkIf;
-    in
+    { pkgs, config, ... }:
 
     {
-      config = optionalAttrs (options ? programs.zed-editor.enable) (
-        mkIf (config.programs.zed-editor.enable or false) {
-          environment.systemPackages = with pkgs; [
-            # This should be dev shell stuff
-            nixd
-            nixfmt
-          ];
+      config = mkIf (config.programs.gram.enable or false) {
+        environment.systemPackages = with pkgs; [
+          # This should be dev shell stuff
+          nixd
+          nixfmt
+        ];
 
-          environment.sessionVariables.GIT_EDITOR = "${lib.getExe pkgs.zed-editor} --wait";
-        }
-      );
+        environment.sessionVariables.GIT_EDITOR = "${getExe pkgs.gram} --wait";
+      };
     };
 
   modules.nixos.sops =
-    {
-      lib,
-      pkgs,
-      options,
-      config,
-      ...
-    }:
-
-    let
-      inherit (lib) optionalAttrs mkIf;
-    in
+    { pkgs, config, ... }:
 
     {
-      config = optionalAttrs (options ? programs.zed-editor.enable) (
-        mkIf (config.programs.zed-editor.enable or false) {
-          environment.sessionVariables.SOPS_EDITOR = "${lib.getExe pkgs.zed-editor} --wait";
-        }
-      );
+      config = mkIf (config.programs.gram.enable or false) {
+        environment.sessionVariables.SOPS_EDITOR = "${getExe pkgs.gram} --wait";
+      };
     };
 
   configurations.home."hana@himawari" = {
@@ -89,9 +66,10 @@
     imports = [ config.modules.home.zed ];
   };
 
-  modules.home.zed = {
+  modules.home.zed = { pkgs, ... }: {
     programs.zed-editor = {
       enable = true;
+      package = pkgs.gram;
       extensions = [ "nix" ];
       userSettings = {
         base_keymap = "VSCode";
@@ -133,23 +111,16 @@
   };
 
   modules.home.noctalia =
-    {
-      lib,
-      options,
-      config,
-      ...
-    }:
+    { lib, config, ... }:
 
     let
-      inherit (lib) optionalAttrs mkIf;
+      inherit (lib) mkIf;
     in
 
     {
-      config = optionalAttrs (options ? programs.zed-editor.enable) (
-        mkIf (config.programs.zed-editor.enable or false) {
-          programs.zed-editor.userSettings.theme.light = "Noctalia Light Transparent";
-          programs.zed-editor.userSettings.theme.dark = "Noctalia Dark Transparent";
-        }
-      );
+      config = mkIf (config.programs.gram.enable or false) {
+        programs.zed-editor.userSettings.theme.light = "Noctalia Light Transparent";
+        programs.zed-editor.userSettings.theme.dark = "Noctalia Dark Transparent";
+      };
     };
 }

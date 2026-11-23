@@ -13,7 +13,8 @@ let
     genAttrs'
     types
     mkOption
-    replaceString
+    attrsToList
+    sort
     ;
 in
 
@@ -88,7 +89,7 @@ in
       };
 
       config = {
-        settings = {
+        settings = rec {
           wallpaper = {
             directory = wallpapers.outPath;
             automation.enabled = true;
@@ -193,11 +194,9 @@ in
             };
           };
 
-          idle.behavior_order = [
-            "lock"
-            "screen-off"
-            "lock-and-suspend"
-          ];
+          idle.behavior_order = map (behavior: behavior.name) (
+            sort (a: b: a.value.timeout < b.value.timeout) (attrsToList idle.behavior)
+          );
 
           # Sends a request to noctalia.dev to acquare the WAN-IP
           location.auto_locate = true;
@@ -212,10 +211,12 @@ in
             enabled = true;
             schema_version = 2;
 
-            widget_order = map (output: "lock-login-box@${replaceString " " "-" output}") config.monitors;
+            widget_order = map (output: "lockscreen-login-box@${output}") config.monitors;
             widget = genAttrs' config.monitors (output: {
-              name = "lock-login-box@${replaceString " " "-" output}";
+              name = "lockscreen-login-box@${output}";
               value = {
+                enabled = true;
+
                 cx = 960.0;
                 cy = 600.0;
                 rotation = 0.0;
@@ -370,7 +371,11 @@ in
               })
               (wrapper.config.install.mkWrapperExtension "noctalia-integrations" (_: {
                 config = mkMerge [
-                  { monitors = map (device: device.model) (config.hardware.facter.report.hardware.monitor or [ ]); }
+                  {
+                    monitors = map (device: if device.serial != "0" then device.serial else "0x${device.device.hex}") (
+                      config.hardware.facter.report.hardware.monitor or [ ]
+                    );
+                  }
                   (optionalAttrs (options ? sops) {
                     settings.calendar.account.contact_hanakretzer_de = {
                       color = "primary";

@@ -18,6 +18,7 @@ let
     sort
     mkOverride
     getExe'
+    removePrefix
     ;
 in
 
@@ -66,21 +67,17 @@ in
     }@wrapper:
 
     let
-      pkg =
-        pkg:
+      wallpapers = pkgs.linkFarm "wallpapers" (
+        withSystem pkgs.stdenv.hostPlatform.system (
+          { config, ... }:
 
-        withSystem pkgs.stdenv.hostPlatform.system ({ config, ... }: config.packages.${pkg}.outPath);
-
-      wallpapers = pkgs.linkFarm "wallpapers" [
-        {
-          name = "01.png";
-          path = pkg "wallpaper";
-        }
-        {
-          name = "02.jpg";
-          path = pkg "wallpaper2";
-        }
-      ];
+          (map (wallpaper: {
+            # silly to assume it's png lol
+            name = "${removePrefix "wallpaper" wallpaper.name}.png";
+            path = wallpaper.value;
+          }) (attrsToList config.legacyPackages.wallpapers))
+        )
+      );
     in
 
     {
@@ -94,9 +91,15 @@ in
       config = {
         settings = rec {
           wallpaper = {
+            transition = [
+              "fade"
+              "stripes"
+              "wipe"
+            ];
+            transition_duration = 500;
             directory = wallpapers.outPath;
             automation.enabled = true;
-            default.path = "${wallpapers}/01.png";
+            default.path = "${wallpapers}/01";
           };
 
           bar.default = {
@@ -205,8 +208,14 @@ in
           location.auto_locate = true;
 
           lockscreen = {
+            transition = [ "crt" ];
+            transition_duration = 500;
+            wallpaper = "${wallpapers}/03.png";
+            blurred_desktop = false;
+
+            dnd = true;
+
             allow_empty_password = true;
-            blurred_desktop = true;
             fingerprint = false;
           };
 

@@ -25,7 +25,7 @@
       options.environment.theme.wallpaper = mkOption {
         type = types.nullOr types.storePath;
         default = withSystem config.nixpkgs.hostPlatform (
-          { config, ... }: config.packages.wallpaper.outPath
+          { config, ... }: config.legacyPackages.wallpapers.wallpaper01
         );
         defaultText = "withSystem config.nixpkgs.hostPlatform ({ config, ... }: config.packages.wallpaper.outPath)";
       };
@@ -53,14 +53,26 @@
     { pkgs, ... }:
 
     {
-      packages.wallpaper = pkgs.fetchPixivIllust {
-        id = 140824539;
-        hash = "sha256-MjEEnE6t4B2zhGE1oDCpMGGQO9rI97eFnhH4Nz4P9X0=";
-      };
+      legacyPackages.wallpapers = {
+        wallpaper01 = pkgs.fetchPixivIllust {
+          id = 140824539;
+          hash = "sha256-MjEEnE6t4B2zhGE1oDCpMGGQO9rI97eFnhH4Nz4P9X0=";
+        };
 
-      packages.wallpaper2 = pkgs.fetchPixivIllust {
-        id = 101272718;
-        hash = "sha256-5kCaGJ8RgfpKA13ZsMHchfCX1lS/y9nlU9OCwQ91FX4=";
+        wallpaper02 = pkgs.fetchPixivIllust {
+          id = 101272718;
+          hash = "sha256-5kCaGJ8RgfpKA13ZsMHchfCX1lS/y9nlU9OCwQ91FX4=";
+        };
+
+        wallpaper03 = pkgs.fetchPixivIllust {
+          id = 121867383;
+          hash = "sha256-6wTjF9j5X/gm9Nhacd/uZrr5DNUOIiJAzy4KRBc9A7I=";
+        };
+
+        wallpaper04 = pkgs.fetchPixivIllust {
+          id = 151727981;
+          hash = "sha256-5+coNaXxnr9lMWieKzuqOeraoe7o3mivajbq9jngVMI=";
+        };
       };
 
       packages.cursor = pkgs.fetchzip {

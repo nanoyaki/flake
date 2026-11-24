@@ -137,40 +137,7 @@
             type = "filesystem";
             format = "ext4";
             mountpoint = "/mnt/data";
-            mountOptions = [
-              "nofail"
-              "x-systemd.device-timeout=5s"
-            ];
-          };
-        };
-      };
-    };
-
-    disko.devices.disk.external = {
-      type = "disk";
-      device = "/dev/sdb";
-
-      content = {
-        type = "gpt";
-
-        partitions.luks.size = "100%";
-        partitions.luks.content = {
-          type = "luks";
-          name = "crypted2";
-
-          settings.allowDiscards = true;
-          enrollFido2 = true;
-          enrollRecovery = false;
-
-          content = {
-            type = "filesystem";
-            format = "ext4";
-            mountpoint = "/mnt/external";
-            mountOptions = [
-              "nofail"
-              "x-systemd.automount"
-              "x-systemd.device-timeout=5s"
-            ];
+            mountOptions = [ "nofail" ];
           };
         };
       };

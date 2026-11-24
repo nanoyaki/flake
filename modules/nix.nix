@@ -86,6 +86,8 @@ in
         };
 
         config = {
+          system.etc.overlay.mutable = false;
+
           nixpkgs.config.allowUnfreePredicate =
             pkg: builtins.elem (lib.getName pkg) config.nixpkgs.allowUnfreePkgNames;
 

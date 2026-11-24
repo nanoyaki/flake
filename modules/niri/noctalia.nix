@@ -14,10 +14,7 @@ let
     types
     mkOption
     attrsToList
-    mkForce
     sort
-    mkOverride
-    getExe'
     removePrefix
     ;
 in
@@ -359,13 +356,6 @@ in
             network.show_label = false;
             volume.show_label = false;
           };
-        };
-
-        constructFiles.settings = mkForce {
-          builder = "${getExe' pkgs.remarshal "json2toml"} \"$1\" \"$2\"";
-          content = builtins.toJSON config.settings;
-          output = mkOverride 0 config.configDrvOutput;
-          relPath = mkOverride 0 "noctalia/settings.toml";
         };
 
         install.modules.nixos =

@@ -54,7 +54,6 @@ in
       };
     };
 
-  # Sadly this requires IFDs
   modules.wrappers.noctalia =
     {
       wlib,
@@ -96,7 +95,7 @@ in
             transition_duration = 500;
             directory = wallpapers.outPath;
             automation.enabled = true;
-            default.path = "${wallpapers}/01";
+            default.path = "${wallpapers}/01.png";
           };
 
           bar.default = {
@@ -381,7 +380,7 @@ in
               (wrapper.config.install.mkWrapperExtension "noctalia-integrations" (_: {
                 config = mkMerge [
                   {
-                    monitors = map (monitor: monitor.device.name) (
+                    monitors = map (monitor: monitor.device.name or "0x${monitor.device.hex}") (
                       config.hardware.facter.report.hardware.monitor or [ ]
                     );
                   }

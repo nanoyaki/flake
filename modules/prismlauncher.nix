@@ -1,23 +1,20 @@
 { config, ... }:
 
 {
+  configurations.nixos.himawari = {
+    imports = [ config.modules.nixos.prismlauncher ];
+  };
+
   configurations.nixos.shirayuri = {
     imports = [ config.modules.nixos.prismlauncher ];
   };
 
-  modules.nixos.prismlauncher = {
-    nixpkgs.overlays = [ config.overlays.prismlauncher ];
-  };
-
-  configurations.home."hana@shirayuri" = {
-    imports = [ config.modules.home.prismlauncher ];
-  };
-
-  modules.home.prismlauncher =
+  modules.nixos.prismlauncher =
     { pkgs, ... }:
 
     {
-      home.packages = [ pkgs.prismlauncher ];
+      nixpkgs.overlays = [ config.overlays.prismlauncher ];
+      environment.systemPackages = [ pkgs.prismlauncher ];
     };
 
   perSystem =

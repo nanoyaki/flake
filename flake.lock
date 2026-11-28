@@ -273,10 +273,29 @@
         "nixowos": "nixowos",
         "nixpkgs": "nixpkgs_2",
         "nur": "nur",
+        "sable": "sable",
         "sops-nix": "sops-nix",
         "systems": "systems",
         "vermeer-undervolt": "vermeer-undervolt",
         "wrappers": "wrappers"
+      }
+    },
+    "sable": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795809110,
+        "narHash": "sha256-e6V3BXjIxynQwloagAL+HRZttEq9NcLU+M9z0ogBmYs=",
+        "rev": "59ad24fc9a652fce8593cbda104dbaa151f0b9aa",
+        "type": "tarball",
+        "url": "https://git.sable.moe/api/v1/repos/SableClient/sable-next/archive/59ad24fc9a652fce8593cbda104dbaa151f0b9aa.tar.gz"
+      },
+      "original": {
+        "type": "tarball",
+        "url": "https://git.sable.moe/SableClient/sable-next/archive/main.tar.gz"
       }
     },
     "sops-nix": {

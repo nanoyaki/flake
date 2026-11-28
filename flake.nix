@@ -68,6 +68,10 @@
         nixpkgs.follows = "nixpkgs";
       };
     };
+    sable = {
+      url = "https://git.sable.moe/SableClient/sable-next/archive/main.tar.gz";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     sops-nix = {
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";

@@ -415,10 +415,10 @@ in
                   open-on-workspace = "chat";
                 };
               })
-              (mkIf (config.programs.fluffychat.enable or false) {
-                settings.spawn-at-startup = [ "fluffychat" ];
+              (mkIf (config.programs.sable.enable or false) {
+                settings.spawn-at-startup = [ "sable" ];
                 settings.window-rules = mkWindowRules {
-                  app-id = "^fluffychat$";
+                  app-id = "^moe.sable.client$";
                   open-on-workspace = "chat";
                 };
               })
@@ -457,12 +457,6 @@ in
         ];
 
         prefer-no-csd = true;
-        window-rules = [
-          {
-            matches = [ { app-id = "^Sable$"; } ];
-            open-on-workspace = "chat";
-          }
-        ];
 
         layout = {
           focus-ring.off = _: { };

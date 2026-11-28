@@ -100,11 +100,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795366757,
-        "narHash": "sha256-Tp4Kh4R7ID1f2mMCDlb2PiFQ/DZZsnXB2u2juWN+TT4=",
+        "lastModified": 1795748630,
+        "narHash": "sha256-J1iQ1QMnkFwZFXnlPt2t3Qx7TsGjw08/0L3QMqNt+Wg=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "3b8140d21fa0a70b1b38c2ed29853dfe686234a6",
+        "rev": "54f903fdaaf5d5720ed36706fe75332af69eb793",
         "type": "github"
       },
       "original": {
@@ -135,11 +135,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795476942,
-        "narHash": "sha256-ht7gmeV6bbaC7nIbUUBvz/qq6Wl+n0SE7DdRPx9TQbs=",
+        "lastModified": 1795747531,
+        "narHash": "sha256-LeMhoQtV2J74MH+QiqPZ5Ng9XU+lTkyjfDTCcM48//U=",
         "owner": "noctalia-dev",
         "repo": "luciole",
-        "rev": "4ba978e05b45a91b8a60847550430d93f06e2956",
+        "rev": "179bc55ced1cf69acfcb58e0dd287c3e2c4e4ffe",
         "type": "github"
       },
       "original": {
@@ -166,6 +166,24 @@
         "owner": "nix-community",
         "repo": "nix-index-database",
         "type": "github"
+      }
+    },
+    "nix-secrets": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795724975,
+        "narHash": "sha256-ZhhQcsCGml+tXFcIOd3r+ngCd+RH74aby2ouwrbRhaU=",
+        "rev": "8f0b0a7e114bb859fc4c0031ff60da49b3b56c75",
+        "type": "tarball",
+        "url": "https://codeberg.org/api/v1/repos/unnamed-systems/nix-secrets/archive/8f0b0a7e114bb859fc4c0031ff60da49b3b56c75.tar.gz"
+      },
+      "original": {
+        "type": "tarball",
+        "url": "https://codeberg.org/unnamed-systems/nix-secrets/archive/master.tar.gz"
       }
     },
     "nixowos": {
@@ -227,11 +245,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795519892,
-        "narHash": "sha256-F3p7Qxz2vgj1sU/4u8M7RIrGa56usHinUwuvxcvHqmI=",
+        "lastModified": 1795775521,
+        "narHash": "sha256-w7oTqAWs1424UKtCC5C5mCfyPb9W93RuWuFiGnK2mLI=",
         "owner": "nix-community",
         "repo": "nur",
-        "rev": "3151a4c1d475e3b3e3553b1854f2a92d74d0749a",
+        "rev": "25e5243614cdccb605ebe73a1b9e3c6dee0ab47c",
         "type": "github"
       },
       "original": {
@@ -251,6 +269,7 @@
         "import-tree": "import-tree",
         "luciole": "luciole",
         "nix-index-database": "nix-index-database",
+        "nix-secrets": "nix-secrets",
         "nixowos": "nixowos",
         "nixpkgs": "nixpkgs_2",
         "nur": "nur",

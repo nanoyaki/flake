@@ -56,15 +56,6 @@ in
       };
     };
 
-  modules.nixos.sops =
-    { config, ... }:
-
-    {
-      config = mkIf (config.programs.gram.enable or false) {
-        environment.sessionVariables.SOPS_EDITOR = "${getExe config.wrappers.gram.wrapper} --wait";
-      };
-    };
-
   modules.wrappers.gram =
     {
       wlib,
@@ -132,7 +123,10 @@ in
         };
 
         extensions =
-          (with self.legacyPackages.${pkgs.stdenv.hostPlatform.system}.gram-extensions; [ nix ])
+          (with self.legacyPackages.${pkgs.stdenv.hostPlatform.system}.gram-extensions; [
+            nix
+            typst
+          ])
           ++ (with inputs.gram-extensions.packages.${pkgs.stdenv.hostPlatform.system}; [
             catppuccin-icons
           ]);
@@ -212,6 +206,36 @@ in
               description = "Nix Zed Extension";
               homepage = "https://github.com/zed-extensions/nix";
               license = lib.licenses.mit;
+              maintainers = with lib.maintainers; [ nanoyaki ];
+            };
+          });
+
+      legacyPackages.gram-extensions.typst =
+        inputs'.gram-extensions.packages.buildGramRustExtension
+          (finalAttrs: {
+            id = "typst";
+            version = "0.2.2";
+
+            src = pkgs.fetchFromGitHub {
+              owner = "zed-extensions";
+              repo = "typst";
+              tag = "v${finalAttrs.version}";
+              hash = "sha256-KQZe29q1JFOyc6BjRJNCLTopfTdD8O9m1P2R16F/9SM=";
+            };
+
+            cargoHash = "sha256-HtQzsHxyHEV7GlfFyj1xgNoN9YDkmtNeaIK2Rk4go98=";
+
+            grammars.typst = pkgs.fetchFromGitHub {
+              owner = "uben0";
+              repo = "tree-sitter-typst";
+              rev = "46cf4ded12ee974a70bf8457263b67ad7ee0379d";
+              hash = "sha256-s/9R3DKA6dix6BkU4mGXaVggE4bnzOyu20T1wuqHQxk=";
+            };
+
+            meta = {
+              description = "Typst Zed Extension";
+              homepage = "https://github.com/zed-extensions/typst";
+              license = lib.licenses.asl20;
               maintainers = with lib.maintainers; [ nanoyaki ];
             };
           });

@@ -46,7 +46,7 @@
       };
     };
 
-  modules.nixos.sops =
+  modules.nixos.nix-secrets =
     { lib, config, ... }:
 
     let
@@ -55,8 +55,8 @@
 
     {
       config = mkIf config.security.pam.u2f.enable {
-        sops.secrets."pam/u2f".sopsFile = ./secrets.yaml;
-        security.pam.u2f.settings.authfile = config.sops.secrets."pam/u2f".path;
+        security.nix-secrets.secrets."pam/u2f".recipients = [ config.networking.hostName ];
+        security.pam.u2f.settings.authfile = config.security.nix-secrets.secrets."pam/u2f".path;
       };
     };
 

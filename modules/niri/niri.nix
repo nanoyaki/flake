@@ -194,7 +194,7 @@ in
 
                   window-rules = [
                     {
-                      geometry-corner-radius = 20;
+                      geometry-corner-radius = 24;
                       clip-to-geometry = true;
                     }
                     {
@@ -517,7 +517,7 @@ in
             hide-when-single-tab = true;
             place-within-column = true;
             position = "left";
-            corner-radius = 20.0;
+            corner-radius = 24.0;
             gap = -12.0;
             gaps-between-tabs = 10.0;
             width = 4.0;

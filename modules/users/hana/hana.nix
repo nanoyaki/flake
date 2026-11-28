@@ -21,7 +21,7 @@
     in
 
     {
-      warnings = mkIf (!(config.sops.secrets ? hana)) [
+      warnings = mkIf (!(config.security.nix-secrets.secrets ? hana)) [
         ''
           No password file is set for user hana! Make sure to set the option
           {option}`users.users.hana.hashedPasswordFile`. Using the initial password
@@ -35,10 +35,10 @@
           extraGroups = [ "wheel" ] ++ optional config.networking.networkmanager.enable "networkmanager";
           isNormalUser = true;
         }
-        (mkIf (config.sops.secrets ? hana) {
-          hashedPasswordFile = config.sops.secrets.hana.path;
+        (mkIf (config.security.nix-secrets.secrets ? hana) {
+          hashedPasswordFile = config.security.nix-secrets.secrets.hana.path;
         })
-        (mkIf (!(config.sops.secrets ? hana)) {
+        (mkIf (!(config.security.nix-secrets.secrets ? hana)) {
           initialPassword = "veryinsecurepassword";
         })
         (mkIf config.services.openssh.enable {
@@ -50,9 +50,9 @@
       ];
     };
 
-  modules.nixos.sops = {
-    sops.secrets.hana = {
-      sopsFile = ./secrets.yaml;
+  modules.nixos.nix-secrets = { config, ... }: {
+    security.nix-secrets.secrets.hana = {
+      recipients = [ config.networking.hostName ];
       neededForUsers = true;
     };
   };

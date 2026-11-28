@@ -154,7 +154,7 @@
       };
     };
 
-  modules.nixos.sops =
+  modules.nixos.nix-secrets =
     { lib, config, ... }:
 
     let
@@ -165,14 +165,15 @@
 
     {
       config = mkIf cfg.enable {
-        sops.secrets.hass = {
-          sopsFile = ./secrets.yaml;
+        security.nix-secrets.secrets.hass = {
+          recipients = [ config.networking.hostName ];
           path = "${cfg.configDir}/secrets.yaml";
           owner = "hass";
           group = "hass";
           mode = "0440";
-          restartUnits = [ "home-assistant.service" ];
         };
+
+        systemd.services.home-assistant.restartTriggers = [ config.security.nix-secrets.storage ];
       };
     };
 

@@ -73,6 +73,11 @@
           id = 151727981;
           hash = "sha256-5+coNaXxnr9lMWieKzuqOeraoe7o3mivajbq9jngVMI=";
         };
+
+        wallpaper05 = pkgs.fetchPixivIllust {
+          id = 124883229;
+          hash = "sha256-ZIeZaXMstznn4rPNl/8WceqUZwRIwRq+70RdjcbJXss=";
+        };
       };
 
       packages.cursor = pkgs.fetchzip {

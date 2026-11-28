@@ -63,7 +63,7 @@
       ];
     };
 
-  modules.nixos.sops =
+  modules.nixos.nix-secrets =
     { lib, config, ... }:
 
     let
@@ -72,9 +72,11 @@
 
     {
       config = mkIf config.services.tailscale.thelessone.enable {
-        sops.secrets."tailscale/${config.networking.hostName}".sopsFile = ./secrets.yaml;
+        security.nix-secrets.secrets."tailscale/${config.networking.hostName}".recipients = [
+          config.networking.hostName
+        ];
         services.tailscale.thelessone.keyFile =
-          config.sops.secrets."tailscale/${config.networking.hostName}".path;
+          config.security.nix-secrets.secrets."tailscale/${config.networking.hostName}".path;
       };
     };
 }

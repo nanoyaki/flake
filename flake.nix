@@ -41,6 +41,10 @@
       url = "github:nix-community/nix-index-database";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    nix-secrets = {
+      url = "https://codeberg.org/unnamed-systems/nix-secrets/archive/master.tar.gz";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     nixowos = {
       url = "github:yunfachi/NixOwOS";
       inputs = {

@@ -9,7 +9,7 @@
         mkEnableOption
         mkBefore
         mkIf
-        all
+        any
         attrValues
         ;
 
@@ -38,9 +38,9 @@
       config = mkIf config.services.caddy.enable {
         assertions = [
           {
-            assertion = all (hostCfg: cfg.thelessone.enable && hostCfg.tailnetOnly) (
-              attrValues config.services.caddy.virtualHosts
-            );
+            assertion =
+              any (hostCfg: hostCfg.tailnetOnly) (attrValues config.services.caddy.virtualHosts)
+              -> cfg.thelessone.enable;
             message = ''
               {option}`services.caddy.virtualHosts.<name>.tailnetOnly` does not have any effect without
               enabling {option}`services.tailscale.thelessone.enable`

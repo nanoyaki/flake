@@ -24,7 +24,7 @@
 
       systemd.services.zigbee2mqtt.preStart = lib.mkForce ''
         # This also skips copying the settings file
-        # since we use sops-nix for that
+        # since we use nix-secrets for that
 
         install -Dm644 ${./devices.yaml} "${cfg.dataDir}/devices.yaml"
       '';
@@ -97,7 +97,7 @@
       };
     };
 
-  modules.nixos.sops =
+  modules.nixos.nix-secrets =
     {
       lib,
       pkgs,
@@ -118,21 +118,19 @@
 
     {
       config = mkIf cfg.enable {
-        sops.secrets = {
-          network_key.sopsFile = ./secrets.yaml;
-          pan_id.sopsFile = ./secrets.yaml;
-          ext_pan_id.sopsFile = ./secrets.yaml;
+        security.nix-secrets.secrets = {
+          network_key.recipients = [ config.networking.hostName ];
+          pan_id.recipients = [ config.networking.hostName ];
+          ext_pan_id.recipients = [ config.networking.hostName ];
         };
 
-        sops.templates."configuration.yaml" = {
-          file = format.generate "configuration.yaml.template" (
+        security.nix-secrets.templates."configuration.yaml" = {
+          content = format.generate "configuration.yaml.template" (
             recursiveUpdate {
               advanced = {
-                inherit (config.sops.placeholder)
-                  network_key
-                  pan_id
-                  ext_pan_id
-                  ;
+                network_key = config.security.nix-secrets.secrets.network_key.templateKey;
+                pan_id = config.security.nix-secrets.secrets.pan_id.templateKey;
+                ext_pan_id = config.security.nix-secrets.secrets.ext_pan_id.templateKey;
               };
             } cfg.settings
           );
@@ -140,9 +138,9 @@
           mode = "600";
           owner = "zigbee2mqtt";
           group = "zigbee2mqtt";
-          restartUnits = [ "zigbee2mqtt.service" ];
         };
 
+        systemd.services.zigbee2mqtt.restartTriggers = [ config.security.nix-secrets.storage ];
         systemd.services.zigbee2mqtt.preStart = mkOverride 100 ''
           echo "Skipping configuration copy."
         '';

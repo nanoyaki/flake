@@ -54,7 +54,7 @@ _:
       );
     };
 
-  modules.nixos.sops =
+  modules.nixos.nix-secrets =
     {
       lib,
       options,
@@ -69,7 +69,7 @@ _:
     {
       config = lib.optionalAttrs (options ? services.setup) (
         mkIf (config.services.setup.enable or false) {
-          services.setup.modules.sops = "remember to configure a key file.";
+          services.setup.modules.nix-secrets = "remember to configure a key file.";
         }
       );
     };

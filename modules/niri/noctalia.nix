@@ -67,10 +67,10 @@ in
         withSystem pkgs.stdenv.hostPlatform.system (
           { config, ... }:
 
-          (map (wallpaper: {
+          (map ({ name, value }: {
             # silly to assume it's png lol
-            name = "${removePrefix "wallpaper" wallpaper.name}.png";
-            path = wallpaper.value;
+            name = "${removePrefix "wallpaper" name}.png";
+            path = value;
           }) (attrsToList config.legacyPackages.wallpapers))
         )
       );
@@ -116,12 +116,11 @@ in
               "session"
             ];
 
-            background_opacity = 0.97;
-            margin_ends = 0;
+            background_opacity = 0.8;
+            margin_edge = 6;
+            margin_ends = 6;
             position = "bottom";
-            radius = 0;
-            radius_top_left = 12;
-            radius_top_right = 12;
+            radius = 24;
             shadow = false;
             thickness = 48;
             widget_spacing = 8;
@@ -154,7 +153,7 @@ in
               }
               {
                 accordion = true;
-                accordion_direction = "end";
+                accordion_direction = "start";
                 enabled = true;
                 fill = "surface_container";
                 id = "center-group";
@@ -312,10 +311,14 @@ in
             # builtin = "Catppuccin";
             # community_palette = "Catppuccin Mocha Pink";
             source = "wallpaper";
-            wallpaper_scheme = "m3-tonal-spot";
+            wallpaper_scheme = "soft";
 
-            templates.community_ids = [ "zed" ];
+            templates.community_ids = [
+              "zed"
+              "thunderbird"
+            ];
             templates.builtin_ids = [
+              "luciole"
               "alacritty"
               "btop"
               "gtk3"
@@ -362,10 +365,12 @@ in
 
           {
             config = mkMerge [
-              (optionalAttrs (options ? sops) {
-                sops.secrets.mail.sopsFile = ./secrets.yaml;
-                sops.secrets.mail.group = "users";
-                sops.secrets.mail.mode = "440";
+              (optionalAttrs (options ? security.nix-secrets) {
+                security.nix-secrets.secrets.mail = {
+                  recipients = [ config.networking.hostName ];
+                  group = "users";
+                  mode = "440";
+                };
               })
               (mkIf config.services.displayManager.noctalia-greeter.enable {
                 services.displayManager.noctalia-greeter.settings.auth.allow_empty_password = true;
@@ -384,12 +389,12 @@ in
                       config.hardware.facter.report.hardware.monitor or [ ]
                     );
                   }
-                  (optionalAttrs (options ? sops) {
+                  (optionalAttrs (options ? security.nix-secrets) {
                     settings.calendar.account.contact_hanakretzer_de = {
                       color = "primary";
                       credential_source = "file";
                       name = "Hana";
-                      password_file = config.sops.secrets.mail.path;
+                      password_file = config.security.nix-secrets.secrets.mail.path;
                       provider = "custom";
                       server_url = "https://dav.theless.one/";
                       type = "caldav";

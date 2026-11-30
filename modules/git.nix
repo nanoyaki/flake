@@ -26,6 +26,7 @@ in
       imports = [ flake.config.modules.wrappers.git.install ];
 
       programs.git.enable = true;
+      programs.git.lfs.enable = true;
       programs.git.package = config.wrappers.git.wrapper;
     };
 

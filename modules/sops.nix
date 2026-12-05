@@ -32,4 +32,37 @@
       environment.systemPackages = [ pkgs.sops ];
       sops.defaultSopsFormat = "yaml";
     };
+
+  perSystem =
+    { pkgs, ... }:
+
+    {
+      packages.age-plugin-yubikey = pkgs.age-plugin-yubikey.overrideAttrs (
+        finalAttrs: _prevAttrs: {
+          version = "0.6.0";
+          src = pkgs.fetchFromGitHub {
+            owner = "str4d";
+            repo = "age-plugin-yubikey";
+            tag = "v${finalAttrs.version}";
+            hash = "sha256-BLiwOLXYR8cXV0RwB/mgGeYubAi3vwvvkHpnZz2FayY=";
+          };
+
+          cargoHash = "sha256-vtamtRysiB22GA40gaeScQiElH9+VZcSa97CjTodhHA=";
+        }
+      );
+
+      packages.age = pkgs.age.overrideAttrs (
+        finalAttrs: _prevAttrs: {
+          version = "1.4.0";
+          src = pkgs.fetchFromGitHub {
+            owner = "FiloSottile";
+            repo = "age";
+            tag = "v${finalAttrs.version}";
+            hash = "sha256-nigbTdhVWlG9Hc6zuMg2Fdxub3AxMul9YIlV1yGhKtA=";
+          };
+
+          vendorHash = "sha256-cNh9U7OjoxewskX/+Ezln+U7p44g2h+Zx1dVKAaK6Ww=";
+        }
+      );
+    };
 }

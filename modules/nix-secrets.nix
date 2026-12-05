@@ -23,7 +23,10 @@
   configurations.nixos.himawari = {
     imports = [ config.modules.nixos.nix-secrets ];
 
-    security.nix-secrets.identityPaths = [ "/home/hana/.config/sops/age/keys.txt" ];
+    security.nix-secrets.identityPaths = [
+      "/home/hana/.config/sops/age/keys.txt"
+      "/var/lib/secrets/keys.txt"
+    ];
   };
 
   modules.nixos.nix-secrets = _: {

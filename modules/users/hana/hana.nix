@@ -50,11 +50,8 @@
       ];
     };
 
-  modules.nixos.nix-secrets = { config, ... }: {
-    security.nix-secrets.secrets.hana = {
-      recipients = [ config.networking.hostName ];
-      neededForUsers = true;
-    };
+  modules.nixos.nix-secrets = {
+    security.nix-secrets.secrets.hana.neededForUsers = true;
   };
 
   configurations.home."hana@himawari" = {

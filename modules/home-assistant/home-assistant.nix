@@ -166,7 +166,6 @@
     {
       config = mkIf cfg.enable {
         security.nix-secrets.secrets.hass = {
-          recipients = [ config.networking.hostName ];
           path = "${cfg.configDir}/secrets.yaml";
           owner = "hass";
           group = "hass";

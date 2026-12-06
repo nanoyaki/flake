@@ -26,8 +26,8 @@
 
     {
       config = mkIf config.security.acme.acceptTerms {
-        security.nix-secrets.secrets."porkbun/secret-api-key".recipients = [ config.networking.hostName ];
-        security.nix-secrets.secrets."porkbun/api-key".recipients = [ config.networking.hostName ];
+        security.nix-secrets.secrets."porkbun/secret-api-key" = { };
+        security.nix-secrets.secrets."porkbun/api-key" = { };
 
         security.nix-secrets.templates."acme.env".content = writeEnv "acme.env.tpl" {
           PORKBUN_API_KEY = toString config.security.nix-secrets.secrets."porkbun/api-key";

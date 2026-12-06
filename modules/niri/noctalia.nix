@@ -367,7 +367,6 @@ in
             config = mkMerge [
               (optionalAttrs (options ? security.nix-secrets) {
                 security.nix-secrets.secrets.mail = {
-                  recipients = [ config.networking.hostName ];
                   group = "users";
                   mode = "440";
                 };

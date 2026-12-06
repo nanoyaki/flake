@@ -243,7 +243,7 @@
 
     {
       config = optionalAttrs (options ? services.rustic) {
-        security.nix-secrets.secrets."rustic/password".recipients = [ config.networking.hostName ];
+        security.nix-secrets.secrets."rustic/password" = { };
         services.rustic.passwordFile = config.security.nix-secrets.secrets."rustic/password".path;
       };
     };

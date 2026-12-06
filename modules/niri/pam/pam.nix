@@ -55,7 +55,7 @@
 
     {
       config = mkIf config.security.pam.u2f.enable {
-        security.nix-secrets.secrets."pam/u2f".recipients = [ config.networking.hostName ];
+        security.nix-secrets.secrets."pam/u2f" = { };
         security.pam.u2f.settings.authfile = config.security.nix-secrets.secrets."pam/u2f".path;
       };
     };

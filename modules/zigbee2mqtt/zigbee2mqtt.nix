@@ -119,9 +119,9 @@
     {
       config = mkIf cfg.enable {
         security.nix-secrets.secrets = {
-          network_key.recipients = [ config.networking.hostName ];
-          pan_id.recipients = [ config.networking.hostName ];
-          ext_pan_id.recipients = [ config.networking.hostName ];
+          network_key = { };
+          pan_id = { };
+          ext_pan_id = { };
         };
 
         security.nix-secrets.templates."configuration.yaml" = {

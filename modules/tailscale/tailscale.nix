@@ -72,9 +72,7 @@
 
     {
       config = mkIf config.services.tailscale.thelessone.enable {
-        security.nix-secrets.secrets."tailscale/${config.networking.hostName}".recipients = [
-          config.networking.hostName
-        ];
+        security.nix-secrets.secrets."tailscale/${config.networking.hostName}" = { };
         services.tailscale.thelessone.keyFile =
           config.security.nix-secrets.secrets."tailscale/${config.networking.hostName}".path;
       };

@@ -100,11 +100,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796309565,
-        "narHash": "sha256-iWVYnOfaPAyAwOsmObU2mZxdvAm70yruQ+hnThl5syw=",
+        "lastModified": 1796531898,
+        "narHash": "sha256-qbubcicmDsxsUVthUv5WFdfAdWdFfyQmlPjSkFQ4MZs=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "782454e2b534532bf0dfbd23227cd9c98a7a7f28",
+        "rev": "f06f91ad43ac40f9919a32d671feff3777260870",
         "type": "github"
       },
       "original": {
@@ -135,11 +135,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796349746,
-        "narHash": "sha256-8qRaWb6zlTNtE8VqUDfF4P7pDaUX28mzwXPzgXFaDt4=",
+        "lastModified": 1796528737,
+        "narHash": "sha256-jknDmn9KRylcc24tB0TDgkizz5o7dgQUrKoHPFPUHw4=",
         "owner": "noctalia-dev",
         "repo": "luciole",
-        "rev": "0c276c85a07aad54c3bae41800bb303b201f97b0",
+        "rev": "50ef3ec4456fedfac2739f92e14dbcaca00b1aef",
         "type": "github"
       },
       "original": {
@@ -245,11 +245,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796368883,
-        "narHash": "sha256-+v4i0ipLiqHjodA8KdkxyFO4m8MpJXaJvJI4vzML84g=",
+        "lastModified": 1796535617,
+        "narHash": "sha256-93Gb7Ek2mgeerC+xoBEwTCI1qkoYlsCo+NUlKEknliY=",
         "owner": "nix-community",
         "repo": "nur",
-        "rev": "efd4cc904b82a6a09710f181035a4506ee10a6b5",
+        "rev": "7198a398e985ad3f3441214b449b210b60431948",
         "type": "github"
       },
       "original": {
@@ -287,11 +287,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796333967,
-        "narHash": "sha256-KxTfu/ocmV0TdZ5/oRbS/VGH3asz2TNLcDhzj6xg0es=",
-        "rev": "7ef64dd44c06294100b181666d37e94930951fb1",
+        "lastModified": 1796506245,
+        "narHash": "sha256-XQ+Zv9KRS9GYTwomHFwCpXR2+BMXIG88uez2FYy5//Y=",
+        "rev": "70aaeff99145ef2bdc503e08fcc919a0c7d02b91",
         "type": "tarball",
-        "url": "https://git.sable.moe/api/v1/repos/SableClient/sable-next/archive/7ef64dd44c06294100b181666d37e94930951fb1.tar.gz"
+        "url": "https://git.sable.moe/api/v1/repos/SableClient/sable-next/archive/70aaeff99145ef2bdc503e08fcc919a0c7d02b91.tar.gz"
       },
       "original": {
         "type": "tarball",
@@ -361,11 +361,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796137493,
-        "narHash": "sha256-pXv3E8ei4Hsd1l3NottmyyRiLNwCrBXjzN39jmhu2Ms=",
+        "lastModified": 1796515603,
+        "narHash": "sha256-rRhyS2CChFzN92stuexJ88aUs2oYT/7KVMqiwCQHZqM=",
         "owner": "nix-community",
         "repo": "nix-wrapper-modules",
-        "rev": "435c4e34a9408a7d07dc9704f92ebea82b17862f",
+        "rev": "acb68df0aab906f1200454e76e7ee0d2447d071a",
         "type": "github"
       },
       "original": {

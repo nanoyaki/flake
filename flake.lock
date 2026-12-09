@@ -93,6 +93,24 @@
         "url": "https://codeberg.org/niklaskorz/nix-gram-extensions.git"
       }
     },
+    "helium": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "utils": "utils"
+      },
+      "locked": {
+        "lastModified": 1796469794,
+        "narHash": "sha256-LoAUS+cHY3js9oXsEUY6C105Ky+uSOu+XAWAL8lo+Hc=",
+        "type": "tarball",
+        "url": "https://github.com/schembriaiden/helium-browser-nix-flake/archive/refs/heads/main.tar.gz"
+      },
+      "original": {
+        "type": "tarball",
+        "url": "https://github.com/schembriaiden/helium-browser-nix-flake/archive/refs/heads/main.tar.gz"
+      }
+    },
     "home-manager": {
       "inputs": {
         "nixpkgs": [
@@ -128,26 +146,6 @@
         "type": "github"
       }
     },
-    "luciole": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1796528737,
-        "narHash": "sha256-jknDmn9KRylcc24tB0TDgkizz5o7dgQUrKoHPFPUHw4=",
-        "owner": "noctalia-dev",
-        "repo": "luciole",
-        "rev": "50ef3ec4456fedfac2739f92e14dbcaca00b1aef",
-        "type": "github"
-      },
-      "original": {
-        "owner": "noctalia-dev",
-        "repo": "luciole",
-        "type": "github"
-      }
-    },
     "nix-index-database": {
       "inputs": {
         "nixpkgs": [
@@ -175,11 +173,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796155937,
-        "narHash": "sha256-u52VM2EyL7D9HMvF+v3/XPWAqbJ+v00TRvwmotg2wFI=",
-        "rev": "cba7ce116d69cc080798bf53d13fd22502837920",
+        "lastModified": 1796758259,
+        "narHash": "sha256-oh4xtHfCTVc6IyfA0RgayvS1UaI9ZGmavv4vZ/erXPU=",
+        "rev": "51e3684cc599d21203d97297de0b93cd9444629d",
         "type": "tarball",
-        "url": "https://codeberg.org/api/v1/repos/unnamed-systems/nix-secrets/archive/cba7ce116d69cc080798bf53d13fd22502837920.tar.gz"
+        "url": "https://codeberg.org/api/v1/repos/unnamed-systems/nix-secrets/archive/51e3684cc599d21203d97297de0b93cd9444629d.tar.gz"
       },
       "original": {
         "type": "tarball",
@@ -235,27 +233,51 @@
         "url": "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst"
       }
     },
-    "nur": {
+    "qml-niri": {
       "inputs": {
         "flake-parts": [
           "flake-parts"
         ],
         "nixpkgs": [
           "nixpkgs"
-        ]
+        ],
+        "quickshell": "quickshell",
+        "treefmt-nix": "treefmt-nix"
       },
       "locked": {
-        "lastModified": 1796535617,
-        "narHash": "sha256-93Gb7Ek2mgeerC+xoBEwTCI1qkoYlsCo+NUlKEknliY=",
-        "owner": "nix-community",
-        "repo": "nur",
-        "rev": "7198a398e985ad3f3441214b449b210b60431948",
+        "lastModified": 1792843097,
+        "narHash": "sha256-JZ6jLkTw3axRE7dp5DTj9WRfj8Zx4l9ZRzhHhXXakrk=",
+        "owner": "imiric",
+        "repo": "qml-niri",
+        "rev": "d9e87e36ac0435b63e79f16fe591d79504dff2e9",
         "type": "github"
       },
       "original": {
-        "owner": "nix-community",
-        "repo": "nur",
+        "owner": "imiric",
+        "ref": "main",
+        "repo": "qml-niri",
         "type": "github"
+      }
+    },
+    "quickshell": {
+      "inputs": {
+        "nixpkgs": [
+          "qml-niri",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1761897390,
+        "narHash": "sha256-er4gYrIoThYLjlsOMTysoRfn67d1Gci+ZpqDrtQxrA0=",
+        "ref": "refs/heads/master",
+        "rev": "fc704e6b5d445899a1565955268c91942a4f263f",
+        "revCount": 700,
+        "type": "git",
+        "url": "https://git.outfoxxed.me/outfoxxed/quickshell"
+      },
+      "original": {
+        "type": "git",
+        "url": "https://git.outfoxxed.me/outfoxxed/quickshell"
       }
     },
     "root": {
@@ -265,16 +287,15 @@
         "flake-file": "flake-file",
         "flake-parts": "flake-parts",
         "gram-extensions": "gram-extensions",
+        "helium": "helium",
         "home-manager": "home-manager",
         "import-tree": "import-tree",
-        "luciole": "luciole",
         "nix-index-database": "nix-index-database",
         "nix-secrets": "nix-secrets",
         "nixowos": "nixowos",
         "nixpkgs": "nixpkgs_2",
-        "nur": "nur",
+        "qml-niri": "qml-niri",
         "sable": "sable",
-        "sops-nix": "sops-nix",
         "systems": "systems",
         "vermeer-undervolt": "vermeer-undervolt",
         "wrappers": "wrappers"
@@ -298,26 +319,6 @@
         "url": "https://git.sable.moe/SableClient/sable-next/archive/main.tar.gz"
       }
     },
-    "sops-nix": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1796303628,
-        "narHash": "sha256-iTiR9jR4eQz71CPCpaVSbSRzKqRfwcEDDriQ+GNHLio=",
-        "owner": "Mic92",
-        "repo": "sops-nix",
-        "rev": "d797e27c9d03344ffafabb8552549441517b04df",
-        "type": "github"
-      },
-      "original": {
-        "owner": "Mic92",
-        "repo": "sops-nix",
-        "type": "github"
-      }
-    },
     "systems": {
       "flake": false,
       "locked": {
@@ -331,6 +332,46 @@
       "original": {
         "owner": "nix-systems",
         "repo": "default-linux",
+        "type": "github"
+      }
+    },
+    "treefmt-nix": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1762410071,
+        "narHash": "sha256-aF5fvoZeoXNPxT0bejFUBXeUjXfHLSL7g+mjR/p5TEg=",
+        "owner": "numtide",
+        "repo": "treefmt-nix",
+        "rev": "97a30861b13c3731a84e09405414398fbf3e109f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "numtide",
+        "repo": "treefmt-nix",
+        "type": "github"
+      }
+    },
+    "utils": {
+      "inputs": {
+        "systems": [
+          "systems"
+        ]
+      },
+      "locked": {
+        "lastModified": 1794427683,
+        "narHash": "sha256-o7ey9gEilsxaifqJWnBDlYSKbNWYQYtKwDyXeZU2kaU=",
+        "owner": "numtide",
+        "repo": "flake-utils",
+        "rev": "cd489559845d81f673a12885576016c65cbe9363",
+        "type": "github"
+      },
+      "original": {
+        "owner": "numtide",
+        "repo": "flake-utils",
         "type": "github"
       }
     },

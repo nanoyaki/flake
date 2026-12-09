@@ -125,7 +125,7 @@ in
   };
 
   modules.nixos.niri =
-    { config, ... }:
+    { pkgs, config, ... }:
 
     {
       imports = [ flake.config.modules.wrappers.niri.install ];
@@ -140,6 +140,13 @@ in
       };
 
       programs.xwayland.enable = true;
+
+      services.greetd = {
+        enable = true;
+        useTextGreeter = true;
+        settings.default_session.command = "${getExe pkgs.tuigreet} --time --cmd ${getExe pkgs.niri} --session";
+        settings.default_session.user = "greeter";
+      };
     };
 
   modules.wrappers.niri =
@@ -182,15 +189,9 @@ in
           config = wrapper.config.install.mkWrapperExtension "niri-integrations" (_: {
             config = mkMerge [
               { inherit (config.programs.niri) settings extraSettings; }
-              (mkIf config.programs.noctalia.enable {
+              (mkIf (config.programs.wayle.enable or false) {
                 settings = {
-                  # don't fail if it doesn't exist
-                  include = _: {
-                    props = [
-                      { optional = true; }
-                      "~/.config/niri/noctalia.kdl"
-                    ];
-                  };
+                  debug.honor-xdg-activation-with-invalid-serial = { };
 
                   window-rules = [
                     {
@@ -198,78 +199,69 @@ in
                       clip-to-geometry = true;
                     }
                     {
-                      matches = [ { app-id = "dev.noctalia.Noctalia"; } ];
+                      matches = [ { app-id = "com.wayle.settings"; } ];
                       open-floating = true;
                       default-column-width.fixed = 1080;
                       default-window-height.fixed = 920;
                     }
                   ];
 
-                  spawn-at-startup = [ "noctalia" ];
+                  spawn-at-startup = [ "wayle" ];
 
                   layer-rules = [
                     # Blurry copy of the wallpaper in the overview
                     {
-                      matches = [ { namespace = "^noctalia-backdrop"; } ];
+                      matches = [ { namespace = "^awww-daemon$"; } ];
                       place-within-backdrop = true;
                     }
                     # More blur
                     {
                       matches = [
-                        { namespace = ''^noctalia-(bar-[^\"]+|notification|dock|panel|attached-panel|osd)$''; }
+                        { namespace = ''^wayle-(bar-[^\"]+|notification-popup)$''; }
                       ];
-                      background-effect.xray = false;
-                    }
-                    {
-                      matches = [ { namespace = "noctalia-window-switcher"; } ];
-                      background-effect.blur = true;
                       background-effect.xray = false;
                     }
                   ];
 
-                  debug.honor-xdg-activation-with-invalid-serial = { };
-
                   binds = {
-                    "Mod+Space".spawn = msg [
-                      "panel-toggle"
-                      "launcher"
+                    "Mod+Minus".spawn = [ "wayle-settings" ];
+
+                    XF86AudioMicMute.spawn = [
+                      "wayle"
+                      "audio"
+                      "input-mute"
                     ];
-                    "Mod+S".spawn = msg [
-                      "panel-toggle"
-                      "control-center"
-                    ];
-                    "Mod+V".spawn = msg [
-                      "panel-toggle"
-                      "clipboard"
-                    ];
-                    "Mod+Minus".spawn = msg [ "settings-toggle" ];
-                    "Alt+Tab".spawn = msg [
-                      "window-switcher"
+                    XF86AudioMute.spawn = [
+                      "wayle"
+                      "audio"
+                      "output-mute"
                     ];
 
-                    # Audio
-                    XF86AudioMicMute.spawn = msg [ "mic-mute" ];
-                    XF86AudioMute.spawn = msg [ "volume-mute" ];
-                    XF86AudioRaiseVolume.spawn = msg [
-                      "volume-up"
-                      "5"
+                    XF86AudioRaiseVolume.spawn = [
+                      "wayle"
+                      "audio"
+                      "output-volume"
+                      "+5"
                     ];
-                    XF86AudioLowerVolume.spawn = msg [
-                      "volume-down"
-                      "5"
-                    ];
-
-                    # Brightness
-                    XF86MonBrightnessUp.spawn = msg [
-                      "brightness-up"
-                      "5"
-                    ];
-                    XF86MonBrightnessDown.spawn = msg [
-                      "brightness-down"
-                      "5"
+                    XF86AudioLowerVolume.spawn = [
+                      "wayle"
+                      "audio"
+                      "output-volume"
+                      "-5"
                     ];
                   };
                 };
+              })
+              (mkIf (config.programs.rofi.enable or false) {
+                settings.layer-rules = [
+                  {
+                    matches = [ { namespace = "rofi"; } ];
+                    background-effect.blur = true;
+                    background-effect.xray = false;
+                  }
+                ];
+
+                settings.binds."Mod+Space".spawn = "launcher";
               })
               (mkIf config.services.oo7.enable {
                 settings.spawn-at-startup = [ "oo7-daemon" ];
@@ -309,7 +301,7 @@ in
                   "lock-and-suspend"
                 ];
               })
-              (mkIf (!config.programs.noctalia.enable) {
+              (mkIf (!config.programs.noctalia.enable && !(config.programs.wayle.enable or false)) {
                 settings.binds = {
                   XF86AudioRaiseVolume.allow-when-locked = true;
                   XF86AudioRaiseVolume.spawn = [
@@ -371,10 +363,10 @@ in
                   };
                 };
               })
-              (mkIf config.programs.firefox.enable {
-                settings.spawn-at-startup = [ "firefox" ];
+              (mkIf (config.programs.helium.enable or false) {
+                settings.spawn-at-startup = [ "helium" ];
                 settings.window-rules = mkWindowRules {
-                  app-id = "^firefox$";
+                  app-id = "^helium$";
                   open-on-workspace = "browser";
                 };
               })

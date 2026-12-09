@@ -1,6 +1,7 @@
 {
   self,
   inputs,
+  withSystem,
   lib,
   config,
   ...
@@ -22,6 +23,8 @@ in
     url = "git+https://codeberg.org/niklaskorz/nix-gram-extensions.git";
     inputs.nixpkgs.autoFollow = false;
   };
+
+  flake-file.inputs.qml-niri.url = "github:imiric/qml-niri/main";
 
   configurations.nixos.himawari = {
     imports = [ config.modules.nixos.gram ];
@@ -64,7 +67,7 @@ in
       ...
     }@wrapper:
 
-    {
+    withSystem pkgs.stdenv.hostPlatform.system (system: {
       imports = [ wlib.modules.default ];
 
       options = {
@@ -122,14 +125,10 @@ in
           };
         };
 
-        extensions =
-          (with self.legacyPackages.${pkgs.stdenv.hostPlatform.system}.gram-extensions; [
-            nix
-            typst
-          ])
-          ++ (with inputs.gram-extensions.packages.${pkgs.stdenv.hostPlatform.system}; [
-            catppuccin-icons
-          ]);
+        extensions = with system.inputs'.gram-extensions.packages; [
+          catppuccin-icons
+          typst
+        ];
 
         package = pkgs.gram;
 
@@ -156,6 +155,7 @@ in
         runtimePkgs = with pkgs; [
           vscode-json-languageserver
           package-version-server
+          bash-language-server
           nixd
           nixfmt
         ];
@@ -174,70 +174,5 @@ in
 
         meta.maintainers = [ lib.maintainers.nanoyaki ];
       };
-    };
-
-  perSystem =
-    { inputs', pkgs, ... }:
-
-    {
-      legacyPackages.gram-extensions.nix =
-        inputs'.gram-extensions.packages.buildGramRustExtension
-          (finalAttrs: {
-            id = "nix";
-            version = "0.1.5";
-
-            src = pkgs.fetchFromGitHub {
-              owner = "zed-extensions";
-              repo = "nix";
-              tag = "v${finalAttrs.version}";
-              hash = "sha256-hKb4l+BDt0OrL9PuG2uLczS92iwE3FiDt8We6pSbjds=";
-            };
-
-            cargoHash = "sha256-F2LJb4rWo9BYxetaMD55vslXv6UTuuG4V1Mp0I7q6MA=";
-
-            grammars.nix = pkgs.fetchFromGitHub {
-              owner = "nix-community";
-              repo = "tree-sitter-nix";
-              rev = "0645c95c47b272f23d15c1e83446973401bd1a53";
-              hash = "sha256-xbApZkIzNf4jrdhgqZlq5V8IaqlC7WOAGpyMCABk290=";
-            };
-
-            meta = {
-              description = "Nix Zed Extension";
-              homepage = "https://github.com/zed-extensions/nix";
-              license = lib.licenses.mit;
-              maintainers = with lib.maintainers; [ nanoyaki ];
-            };
-          });
-
-      legacyPackages.gram-extensions.typst =
-        inputs'.gram-extensions.packages.buildGramRustExtension
-          (finalAttrs: {
-            id = "typst";
-            version = "0.2.2";
-
-            src = pkgs.fetchFromGitHub {
-              owner = "zed-extensions";
-              repo = "typst";
-              tag = "v${finalAttrs.version}";
-              hash = "sha256-KQZe29q1JFOyc6BjRJNCLTopfTdD8O9m1P2R16F/9SM=";
-            };
-
-            cargoHash = "sha256-HtQzsHxyHEV7GlfFyj1xgNoN9YDkmtNeaIK2Rk4go98=";
-
-            grammars.typst = pkgs.fetchFromGitHub {
-              owner = "uben0";
-              repo = "tree-sitter-typst";
-              rev = "46cf4ded12ee974a70bf8457263b67ad7ee0379d";
-              hash = "sha256-s/9R3DKA6dix6BkU4mGXaVggE4bnzOyu20T1wuqHQxk=";
-            };
-
-            meta = {
-              description = "Typst Zed Extension";
-              homepage = "https://github.com/zed-extensions/typst";
-              license = lib.licenses.asl20;
-              maintainers = with lib.maintainers; [ nanoyaki ];
-            };
-          });
-    };
+    });
 }

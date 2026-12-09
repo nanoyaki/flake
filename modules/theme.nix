@@ -1,4 +1,13 @@
-{ withSystem, config, ... }:
+{
+  withSystem,
+  lib,
+  config,
+  ...
+}:
+
+let
+  inherit (lib) removePrefix attrsToList;
+in
 
 {
   configurations.nixos.himawari = {
@@ -50,9 +59,17 @@
     };
 
   perSystem =
-    { pkgs, ... }:
+    { pkgs, config, ... }:
 
     {
+      packages.wallpaper-collection = pkgs.linkFarm "wallpapers" (
+        map ({ name, value }: {
+          # silly to assume it's png lol
+          name = "${removePrefix "wallpaper" name}.png";
+          path = value;
+        }) (attrsToList config.legacyPackages.wallpapers)
+      );
+
       legacyPackages.wallpapers = {
         wallpaper01 = pkgs.fetchPixivIllust {
           id = 140824539;
@@ -60,23 +77,13 @@
         };
 
         wallpaper02 = pkgs.fetchPixivIllust {
-          id = 101272718;
-          hash = "sha256-5kCaGJ8RgfpKA13ZsMHchfCX1lS/y9nlU9OCwQ91FX4=";
-        };
-
-        wallpaper03 = pkgs.fetchPixivIllust {
           id = 121867383;
           hash = "sha256-6wTjF9j5X/gm9Nhacd/uZrr5DNUOIiJAzy4KRBc9A7I=";
         };
 
-        wallpaper04 = pkgs.fetchPixivIllust {
+        wallpaper03 = pkgs.fetchPixivIllust {
           id = 151727981;
           hash = "sha256-5+coNaXxnr9lMWieKzuqOeraoe7o3mivajbq9jngVMI=";
-        };
-
-        wallpaper05 = pkgs.fetchPixivIllust {
-          id = 124883229;
-          hash = "sha256-ZIeZaXMstznn4rPNl/8WceqUZwRIwRq+70RdjcbJXss=";
         };
       };
 

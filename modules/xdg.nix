@@ -108,20 +108,6 @@ in
       };
     };
 
-  modules.nixos.luciole =
-    { config, ... }:
-
-    {
-      config = mkIf (config.xdg.enable or false) {
-        xdg.portal.config = {
-          common."org.freedesktop.impl.portal.FileChooser" = "luciole";
-        }
-        // optionalAttrs config.programs.niri.enable {
-          niri."org.freedesktop.impl.portal.FileChooser" = "luciole";
-        };
-      };
-    };
-
   modules.nixos.oo7 =
     { pkgs, config, ... }:
 

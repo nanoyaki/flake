@@ -1,9 +1,8 @@
 {
   lib,
   withSystem,
-  config,
   ...
-}@flake:
+}:
 
 let
   inherit (lib)
@@ -20,40 +19,6 @@ let
 in
 
 {
-  configurations.nixos.himawari = {
-    imports = [ config.modules.nixos.noctalia ];
-  };
-
-  configurations.nixos.shirayuri = {
-    imports = [ config.modules.nixos.noctalia ];
-  };
-
-  modules.nixos.noctalia =
-    { config, ... }:
-
-    {
-      imports = [ flake.config.modules.wrappers.noctalia.install ];
-
-      programs.noctalia = {
-        enable = true;
-        package = config.wrappers.noctalia.wrapper;
-        recommendedServices.enable = true;
-        systemd.enable = true;
-      };
-
-      services.displayManager.noctalia-greeter = {
-        enable = true;
-
-        settings.cursor.size = 32;
-        settings.keyboard.layout = "de";
-
-        cursorTheme = {
-          package = withSystem config.nixpkgs.hostPlatform.system ({ config, ... }: config.packages.cursor);
-          name = "Wii-Pointer-P1";
-        };
-      };
-    };
-
   modules.wrappers.noctalia =
     {
       wlib,
@@ -318,7 +283,6 @@ in
               "thunderbird"
             ];
             templates.builtin_ids = [
-              "luciole"
               "alacritty"
               "btop"
               "gtk3"
@@ -405,8 +369,9 @@ in
                       { config, ... }: config.legacyPackages.profile-pictures.hana
                     );
                   })
-                  (mkIf config.programs.firefox.enable {
-                    settings.shell.mpris.blacklist = [ "firefox" ];
+                  # me lazy
+                  (mkIf true {
+                    settings.shell.mpris.blacklist = [ "helium" ];
                   })
                 ];
               }))

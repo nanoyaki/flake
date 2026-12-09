@@ -26,16 +26,19 @@
     gram-extensions = {
       url = "git+https://codeberg.org/niklaskorz/nix-gram-extensions.git";
     };
+    helium = {
+      url = "https://github.com/schembriaiden/helium-browser-nix-flake/archive/refs/heads/main.tar.gz";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        utils.inputs.systems.follows = "systems";
+      };
+    };
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     import-tree = {
       url = "github:denful/import-tree";
-    };
-    luciole = {
-      url = "github:noctalia-dev/luciole";
-      inputs.nixpkgs.follows = "nixpkgs";
     };
     nix-index-database = {
       url = "github:nix-community/nix-index-database";
@@ -47,33 +50,19 @@
     };
     nixowos = {
       url = "github:yunfachi/NixOwOS";
-      inputs = {
-        denix.inputs = {
-          git-hooks.inputs.nixpkgs.follows = "nixpkgs";
-          nixpkgs.follows = "nixpkgs";
-          systems.follows = "systems";
-        };
-        git-hooks.inputs.nixpkgs.follows = "nixpkgs";
-        nixpkgs.follows = "nixpkgs";
-        nuschtos-search.inputs.flake-utils.inputs.systems.follows = "systems";
-      };
+      inputs.nixpkgs.follows = "nixpkgs";
     };
     nixpkgs = {
       url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst";
     };
-    nur = {
-      url = "github:nix-community/nur";
-      inputs = {
-        flake-parts.follows = "flake-parts";
-        nixpkgs.follows = "nixpkgs";
-      };
+    qml-niri = {
+      url = "github:imiric/qml-niri/main";
+      inputs.flake-parts.follows = "flake-parts";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.treefmt-nix.inputs.nixpkgs.follows = "nixpkgs";
     };
     sable = {
       url = "https://git.sable.moe/SableClient/sable-next/archive/main.tar.gz";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    sops-nix = {
-      url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     systems = {

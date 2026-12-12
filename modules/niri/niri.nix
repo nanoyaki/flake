@@ -9,7 +9,9 @@ let
     mkOption
     types
     getExe
+    getExe'
     mkDefault
+    makeSearchPath
     ;
 
   mkWindowRules =
@@ -127,6 +129,35 @@ in
   modules.nixos.niri =
     { pkgs, config, ... }:
 
+    let
+      niri-session = getExe' config.programs.niri.package "niri-session";
+      tuigreet-config = (pkgs.formats.toml { }).generate "tuigreet.toml" {
+        display.show_time = true;
+        display.greeting = "Good meow meow!";
+
+        remember.username = true;
+        remember.user_session = true;
+
+        secret.characters = "●";
+
+        user_menu.enabled = true;
+        session.sessions_dirs = makeSearchPath "share/wayland-sessions" [ config.programs.niri.package ];
+
+        theme = {
+          border = "#A08C8A";
+          text = "#F1DEDC";
+          time = "#E1C28C";
+          container = "#1A1110";
+          title = "#FFB3AD";
+          greet = "#E7BDB9";
+          prompt = "#FFB3AD";
+          input = "#F1DEDC";
+          action = "#E1C28C";
+          button = "#FFB3AD";
+        };
+      };
+    in
+
     {
       imports = [ flake.config.modules.wrappers.niri.install ];
 
@@ -141,11 +172,18 @@ in
 
       programs.xwayland.enable = true;
 
+      services.displayManager.defaultSession = "niri";
       services.greetd = {
         enable = true;
         useTextGreeter = true;
-        settings.default_session.command = "${getExe pkgs.tuigreet} --time --cmd ${getExe pkgs.niri} --session";
-        settings.default_session.user = "greeter";
+
+        settings = {
+          initial_session.command = niri-session;
+          initial_session.user = "hana";
+
+          default_session.command = "${getExe pkgs.tuigreet} --config '${tuigreet-config}' --cmd '${niri-session}'";
+          default_session.user = "greeter";
+        };
       };
     };
 

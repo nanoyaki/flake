@@ -73,7 +73,7 @@
     {
       config = mkIf config.services.openssh.enable {
         programs.ssh.enableAskPassword = true;
-        programs.ssh.startAgent = false;
+        programs.ssh.startAgent = true;
       };
     };
 }

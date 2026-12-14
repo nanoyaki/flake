@@ -12,6 +12,7 @@ let
     getExe'
     mkDefault
     makeSearchPath
+    mkForce
     ;
 
   mkWindowRules =
@@ -185,6 +186,8 @@ in
           default_session.user = "greeter";
         };
       };
+
+      services.gnome.gcr-ssh-agent.enable = mkForce false;
     };
 
   modules.wrappers.niri =

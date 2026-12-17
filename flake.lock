@@ -27,11 +27,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797255597,
-        "narHash": "sha256-JmALrym7jFLg1smW4prFfy1QQRjbe61HKHvqlVOuNlk=",
+        "lastModified": 1797487853,
+        "narHash": "sha256-VIwO+hqaTPucB9gInsZNw3VCpLr+irPc+nq6IVZhpAc=",
         "owner": "nix-community",
         "repo": "disko",
-        "rev": "6a4d8dfe4ae5803b9a16c7312cd37376afe2cdcb",
+        "rev": "a4a30114d91417e1cb2e211418eb8a952cbfd760",
         "type": "github"
       },
       "original": {
@@ -101,8 +101,8 @@
         "utils": "utils"
       },
       "locked": {
-        "lastModified": 1796983410,
-        "narHash": "sha256-CD0mapqB8+KV09PjqG447+4SVVroYr42o04B1sIIm14=",
+        "lastModified": 1797484884,
+        "narHash": "sha256-VgDrPUfRdtx7UpoYXPK8xEobi+NBKMQFDYopXfyLO2Y=",
         "type": "tarball",
         "url": "https://github.com/schembriaiden/helium-browser-nix-flake/archive/refs/heads/main.tar.gz"
       },
@@ -118,11 +118,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797138132,
-        "narHash": "sha256-Pxvay1c8AFqkWxksNkV3MF1vt8HlNSbP+hqBeVnub4U=",
+        "lastModified": 1797414674,
+        "narHash": "sha256-thQ5ByiHf5zinfMJowaRq2KdJ9BIi/bqYUQ6l2/ZwkY=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "e07373d2912055ee814b53067971ab098ac153d6",
+        "rev": "e101d9a9c6366e12006d2e540d8491b6396fe568",
         "type": "github"
       },
       "original": {
@@ -222,11 +222,11 @@
     },
     "nixpkgs_2": {
       "locked": {
-        "lastModified": 1796840808,
-        "narHash": "sha256-/BtPGTioJrhfoKmAmXocXl74Wx/yhWGm0HCiJ/Fvmmk=",
-        "rev": "a349d4b3ce421fa2a68b233bf13609665ebf0884",
+        "lastModified": 1797333387,
+        "narHash": "sha256-Tc0WyYoS6/KxHqm+f/ooxVXN+gkCKskTbI52wMeiFdI=",
+        "rev": "0e38b80e89954d74990f056730ca713b6d95cdd6",
         "type": "tarball",
-        "url": "https://releases.nixos.org/nixos/unstable/nixos-27.05pre1139489.a349d4b3ce42/nixexprs.tar.zst"
+        "url": "https://releases.nixos.org/nixos/unstable/nixos-27.05pre1143173.0e38b80e8995/nixexprs.tar.zst"
       },
       "original": {
         "type": "tarball",
@@ -308,11 +308,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797106446,
-        "narHash": "sha256-Ta7r2aBgwPhFR87eLn4jtYqfBmQnCnuE4+7FnhtysJc=",
-        "rev": "451209ba2b12c7e497f0eb7630043222286ac542",
+        "lastModified": 1797509073,
+        "narHash": "sha256-CREdY+6YExaMCkhOpzIGGzzrWmQQxzsPMiGUFy0ElJ0=",
+        "rev": "6cb38931ac6ad58f0e19e7664fcbe593e2b839a7",
         "type": "tarball",
-        "url": "https://git.sable.moe/api/v1/repos/SableClient/sable-next/archive/451209ba2b12c7e497f0eb7630043222286ac542.tar.gz"
+        "url": "https://git.sable.moe/api/v1/repos/SableClient/sable-next/archive/6cb38931ac6ad58f0e19e7664fcbe593e2b839a7.tar.gz"
       },
       "original": {
         "type": "tarball",
@@ -402,11 +402,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797199512,
-        "narHash": "sha256-CDnqy7SmyAzZdzgSt9Bud0O9ISxVJtiyAtX33EpET0k=",
+        "lastModified": 1797338853,
+        "narHash": "sha256-jWY3qgeVmPD37M263jTyQ5uQy+YU4+sWy8lB3MHtqfI=",
         "owner": "nix-community",
         "repo": "nix-wrapper-modules",
-        "rev": "7883c429e1e74337a9c7ff6b6faf417064b4b89e",
+        "rev": "fc3e6579bb446e6bbdc8f0f11aea149e350fe8f6",
         "type": "github"
       },
       "original": {

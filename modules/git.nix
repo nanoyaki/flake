@@ -47,8 +47,8 @@ in
             })
             (mkIf (config.services.pcscd.enable) {
               settings = {
-                # git uses ssh-add -L by default
-                # user.signingkey = self + "/modules/passkey/id_hasu.pub";
+                # ignore the comment
+                gpg.ssh.defaultKeyCommand = "sh -c 'echo \"key::$(ssh-add -L | tail | awk '\"'\"'{ print $1 \" \" $2; }'\"'\"')\"'";
                 commit.gpgsign = true;
                 tag.gpgsign = true;
               };

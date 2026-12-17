@@ -24,8 +24,6 @@ in
     inputs.nixpkgs.autoFollow = false;
   };
 
-  flake-file.inputs.qml-niri.url = "github:imiric/qml-niri/main";
-
   configurations.nixos.himawari = {
     imports = [ config.modules.nixos.gram ];
   };

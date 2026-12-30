@@ -94,6 +94,7 @@ in
           soft_wrap = "editor_width";
 
           format_on_save = "on";
+          languages.Rust.tab_size = 4;
           languages.Nix.language_servers = [
             "nixd"
             "!nil"

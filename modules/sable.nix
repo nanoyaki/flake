@@ -1,5 +1,6 @@
 {
   self,
+  withSystem,
   lib,
   config,
   ...
@@ -32,5 +33,20 @@ in
       config.environment.systemPackages = [ pkgs.sable-desktop ];
     };
 
-  overlays.sable = { inputs', ... }: { inherit (inputs'.sable.packages) sable-desktop; };
+  flake.overlays.sable =
+    final: prev:
+    withSystem prev.stdenv.hostPlatform.system (
+      { inputs', ... }:
+
+      {
+        sable-unwrapped = inputs'.sable.packages.sable-unwrapped.overrideAttrs (
+          finalAttrs: _prevAttrs: {
+            cargoDeps = final.rustPlatform.fetchCargoVendor {
+              inherit (finalAttrs) src;
+              hash = "sha256-Kf6zlZxaDHaon6ATtNjy+mGN/MTWUFGLbx92yqOuMnw=";
+            };
+          }
+        );
+      }
+    );
 }
